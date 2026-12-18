@@ -3,7 +3,7 @@ name: cold-email
 description: Draft or revise a developer job inquiry for a verified employer inbox. Use for a specific role or a company that welcomes open introductions.
 ---
 
-# Draft a concise evidence-based developer inquiry
+# Write a job inquiry in the applicant’s own voice
 
 ## Decide whether a draft is appropriate
 
@@ -12,30 +12,33 @@ Check the applicant’s current rules, the employer’s official instructions, p
 - For a specific vacancy, require the applicant’s qualification checks to pass. Never use an open application to bypass a failed role screen.
 - For a speculative introduction, verify the employer welcomes it. If geography or pay is unknown, proceed only when the applicant explicitly allows an inquiry about those unknowns. Keep the opportunity on hold and label the review record **Exploratory · unsent**. All other checks still apply.
 
-## Make the work easy to picture
+## Write to one person
 
 Preserve any employer-supplied subject exactly. Otherwise use a few plain words about the work, supported by the body. Cover every requested answer, disclosure and length limit. Flag required attachments separately and never claim an attachment is present without checking.
 
-1. Open with a specific workflow from the employer’s own material and the work you want to do. Show the concrete situation a user could encounter. Describe a proposed check as a proposal. An update alone proves neither a defect nor a vacancy.
-2. Give one first-person example. State your contribution, what could go wrong and how you checked the change. Keep team roles clear. Use at most one verified public work sample that supports the claim.
-3. End with one easy reply. For an authorized exploratory note, tie location to the base range in one request. For project work, ask for the fee and expected hours. Keep the applicant’s minimum private. Leave secondary logistics for later unless required.
+Use the applicant’s corrections and writing samples for tone. Preserve phrases they would say. Never invent a personal motivation, a discovery story or experience using the product. If no sample is available, use straightforward first-person English.
 
-Prefer a few short paragraphs in the applicant’s voice. Remove praise, tool lists, meeting requests and offers of free work. Keep necessary technical detail and required employer answers even when they make an email longer.
+Make the reason for writing clear early. A simple introduction about the work the applicant wants is fine. A relevant project can also open the note. Let one verified detail explain why this team makes sense anywhere in the message. A staffing firm’s client teams may be more relevant than a release note.
+
+Describe a real contribution the way you would explain it to a colleague. Put technical detail where it helps the reader understand what happened, what you did and how you checked it. Keep team roles clear. If the employer requests an idea, distinguish it from work already done. Never present a hypothetical bug as a career goal or as evidence of a company problem. Use at most one verified public work sample.
+
+Leave the reader an easy reply. For an authorized exploratory note, ask about remote eligibility and the base range, or a project’s fee and expected hours. Two short questions are fine if combining them sounds awkward. Keep the applicant’s minimum private. Skip unnecessary praise, tool lists, meeting requests and offers of free work.
+
+Read the whole note aloud for rhythm before returning it. If a sentence feels like a pitch, say the same thing more simply. For a batch, compare the openings and closing questions. Rewrite repeated boilerplate when it obscures a real difference between recipients. Keep required wording and facts intact.
 
 Fictional example for an invited introduction with an authorized pay inquiry
 
-> Subject: Group booking tests
+> Subject: Remote QA work
 >
 > Hi Northline team,
 >
-> I’d like to test how your new group reservations handle two guests with similar account details.
+> I’m looking for remote QA work and saw your update about group bookings. I worked on something similar for a court booking app.
 >
-> On a court scheduler, I wrote a regression test for an owner and a guest who shared an ID. It checked that both stayed on the reservation.
+> In our app, a guest could have the same ID as the person who booked the court. I wrote a test to make sure both people still counted toward the group size.
 >
-> If you hire remote testers in Portugal, could you share the base pay range?
+> Do you hire testers based in Portugal? If so, could you share the base pay range?
 >
-> Thanks,
-> Sam
+> Best, Sam
 
 Return the local copy separately from the evidence, outstanding questions and attachment reminders. Preserve the original when revising. A draft never changes contact status.
 

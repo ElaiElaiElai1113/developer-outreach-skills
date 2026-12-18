@@ -35,9 +35,9 @@ Expected result — product change only. Hiring, eligibility and pay are unknown
 
 For a verified contact route, try this in your private workspace.
 
-> Use $cold-email to revise this draft. Keep the employer’s required subject and questions. Lead with the workflow, show what I changed and how I checked it, then make the reply easy. Use $outreach-review to compare the revision with the original and flag unsupported claims. Keep everything unsent.
+> Use $cold-email to revise this draft in my voice. Make it easy to see what work I’m looking for and why I’m writing to this team. Keep the employer’s required subject and answers. Use $outreach-review to read the result aloud, flag forced wording and check the evidence. Keep everything unsent.
 
-For example, a fictional scheduler developer could replace “I have strong testing skills” with “I wrote a regression test for two participants who shared an ID. It checked that both stayed on the reservation.” See the [worked email](skills/cold-email/SKILL.md) and [review checklist](skills/outreach-review/SKILL.md).
+For example, a fictional applicant writes “I’d love to join a team testing what happens when two people share an ID.” The technical detail explains a past project better than it explains the applicant’s career plans. “I’m looking for remote QA work” is a perfectly good opening. Follow it with the relevant experience. See the [worked email](skills/cold-email/SKILL.md) and [review checklist](skills/outreach-review/SKILL.md).
 
 An employer invitation and explicit applicant permission can allow an exploratory question about missing location or pay details. Keep the opportunity on hold until qualified. A known mismatch, contact restriction or ban on AI writing still stops the draft.
 
@@ -69,6 +69,10 @@ Try these with synthetic data after changing a skill. Unit tests exercise the in
 | Invitation, missing pay, no permission to inquire | Hold without drafting |
 | Same invitation with explicit permission and all other checks met | Label the inquiry exploratory, ask for the base range, keep the job on hold |
 | Separate evidence for six checks and one scenario | Avoid counting that scenario among the six without confirmation |
+| Plain opening followed by specific, relevant experience | Keep the opening if it fits the applicant’s voice |
+| A test scenario presented as the applicant’s dream job | Rewrite around the actual role and move the test into the project example |
+| Employer asks what the applicant would build | Include a concrete idea and distinguish it from past work |
+| Three nearly identical pitches with different company names | Compare the reasons for writing and drop forced references |
 
 Keep messages local for human review. The package has no sending, application or scheduling capability.
 

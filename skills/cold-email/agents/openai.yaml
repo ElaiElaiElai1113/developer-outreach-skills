@@ -1,4 +1,4 @@
 interface:
   display_name: "Cold Email"
-  short_description: "Draft or revise a specific developer job inquiry"
-  default_prompt: "Use $cold-email to draft or revise a specific developer job inquiry for private review."
+  short_description: "Write a job inquiry in the applicant’s own voice"
+  default_prompt: "Use $cold-email to draft a short job inquiry in my voice using one real example from my work."

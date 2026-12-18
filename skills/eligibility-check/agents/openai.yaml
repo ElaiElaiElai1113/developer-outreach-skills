@@ -1,0 +1,4 @@
+interface:
+  display_name: "Eligibility Check"
+  short_description: "Check location, pay and role requirements independently"
+  default_prompt: "Use $eligibility-check to check location, pay and role requirements independently."

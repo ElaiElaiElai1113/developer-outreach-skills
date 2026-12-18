@@ -1,0 +1,4 @@
+interface:
+  display_name: "Referral Request"
+  short_description: "Ask an existing contact for a role-specific referral"
+  default_prompt: "Use $referral-request to ask an existing contact for a role-specific referral."

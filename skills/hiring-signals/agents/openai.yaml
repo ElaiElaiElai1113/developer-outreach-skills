@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hiring Signals"
+  short_description: "Separate product updates from evidence of hiring"
+  default_prompt: "Use $hiring-signals to separate product updates from evidence of hiring."

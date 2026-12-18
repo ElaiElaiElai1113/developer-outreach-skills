@@ -1,0 +1,4 @@
+interface:
+  display_name: "Company Research"
+  short_description: "Build a sourced employer brief for developer outreach"
+  default_prompt: "Use $company-research to build a sourced employer brief for developer outreach."

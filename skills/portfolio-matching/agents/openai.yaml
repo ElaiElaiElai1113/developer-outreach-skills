@@ -1,0 +1,4 @@
+interface:
+  display_name: "Portfolio Matching"
+  short_description: "Match employer needs to verified developer contributions"
+  default_prompt: "Use $portfolio-matching to match employer needs to verified developer contributions."

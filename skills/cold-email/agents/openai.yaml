@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cold Email"
+  short_description: "Draft a concise evidence-based developer inquiry"
+  default_prompt: "Use $cold-email to draft a concise evidence-based developer inquiry."

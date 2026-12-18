@@ -1,0 +1,4 @@
+interface:
+  display_name: "Decision Maker Research"
+  short_description: "Find a verified professional route for job inquiries"
+  default_prompt: "Use $decision-maker-research to find a verified professional route for job inquiries."

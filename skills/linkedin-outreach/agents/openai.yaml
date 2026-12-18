@@ -1,0 +1,4 @@
+interface:
+  display_name: "Linkedin Outreach"
+  short_description: "Prepare a professional connection note or follow-up DM"
+  default_prompt: "Use $linkedin-outreach to prepare a professional connection note or follow-up DM."

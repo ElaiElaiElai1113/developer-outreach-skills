@@ -1,0 +1,4 @@
+interface:
+  display_name: "Employer Discovery"
+  short_description: "Find employers for a worldwide remote developer search"
+  default_prompt: "Use $employer-discovery to find employers for a worldwide remote developer search."

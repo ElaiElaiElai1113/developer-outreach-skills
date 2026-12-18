@@ -7,12 +7,18 @@ description: Draft or revise a developer job inquiry for a verified employer inb
 
 ## Decide whether a draft is appropriate
 
+For an editorial review of an already sent message, label any rewrite as retrospective only. Never create a new approach, restart a thread or treat the exercise as permission to follow up. Stop if the employer forbids AI writing.
+
 Run $contact-verification before drafting a first approach. Stop on a block. Resolve holds first. If the only concern is one official source, explain that uncertainty and require explicit acceptance for that particular address. Permission to ask about unknown pay or location does not cover contact risks. Keep verification notes out of the email.
 
 Check the applicant’s current rules, the employer’s official instructions, prior approaches across channels, opt-outs and restrictions on AI assistance. Stop for conflicts, a duplicate approach, an unverified route, a hard eligibility failure or missing required evidence. Use a required form instead of writing to an unrelated inbox.
 
 - For a specific vacancy, require the applicant’s qualification checks to pass. Never use an open application to bypass a failed role screen.
 - For a speculative introduction, verify the employer welcomes it. If geography or pay is unknown, proceed only when the applicant explicitly allows an inquiry about those unknowns. Keep the opportunity on hold and label the review record **Exploratory · unsent**. All other checks still apply.
+
+## Decide what a useful reply would say
+
+Before writing, finish this sentence privately. “The person reading this can tell me ___.” Choose a concrete next step within their remit. A hiring inbox can confirm whether the team considers this work arrangement. A named engineering lead who invites introductions can discuss a specific project. A shared inbox may need a short note it can forward. Don’t invent a contact or a current vacancy.
 
 ## Write to one person
 
@@ -24,7 +30,11 @@ Make the reason for writing clear early. A simple introduction about the work th
 
 Describe a real contribution the way you would explain it to a colleague. Put technical detail where it helps the reader understand what happened, what you did and how you checked it. Keep team roles clear. If the employer requests an idea, distinguish it from work already done. Never present a hypothetical bug as a career goal or as evidence of a company problem. Use at most one verified public work sample.
 
-Leave the reader an easy reply. For an authorized exploratory note, ask about remote eligibility and the base range, or a project’s fee and expected hours. Two short questions are fine if combining them sounds awkward. Keep the applicant’s minimum private. Skip unnecessary praise, tool lists, meeting requests and offers of free work.
+Put the strongest connection near the start. A reader who sees only the first two sentences should understand the work or why the applicant might fit. Lead with the role, a relevant example or a genuine question. Remove the sentence about discovering a website if the project itself makes the connection. If the employer requests a proposal, distinguish what you would build from what you have built.
+
+Give the reader one main decision. An authorized exploratory note should ask about missing remote eligibility and base pay, or a project’s fee and expected hours. State known facts once. Make a secondary question easy to answer later if the recipient lacks that information. Preserve mandatory questions. Keep the applicant’s minimum private. Never turn a partial answer into eligibility clearance. Avoid stacking a call, a referral and a résumé review on top of a hiring question.
+
+Use the [worked examples](references/replies.md) when choosing between an open introduction, a project inquiry and an advertised role. Adapt the reasoning. Do not reuse the sample facts or force a word count.
 
 Read the whole note aloud for rhythm before returning it. If a sentence feels like a pitch, say the same thing more simply. For a batch, compare the openings and closing questions. Rewrite repeated boilerplate when it obscures a real difference between recipients. Keep required wording and facts intact.
 
@@ -34,11 +44,11 @@ Fictional example for an invited introduction with an authorized pay inquiry
 >
 > Hi Northline team,
 >
-> I’m looking for remote QA work and saw your update about group bookings. I worked on something similar for a court booking app.
+> Are you considering remote testers in Portugal for the group booking team?
 >
-> In our app, a guest could have the same ID as the person who booked the court. I wrote a test to make sure both people still counted toward the group size.
+> I worked on a court booking app where a guest and the person booking could share an ID. I wrote a test to make sure both counted toward the group size.
 >
-> Do you hire testers based in Portugal? If so, could you share the base pay range?
+> I’d also be interested in the base range if it’s available.
 >
 > Best, Sam
 

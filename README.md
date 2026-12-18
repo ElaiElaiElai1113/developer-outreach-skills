@@ -55,6 +55,10 @@ Expected result — product change only. Hiring, eligibility and pay are unknown
 
 ## Review a cold email
 
+Start with the decision a reader can make. Prioritize evidence that a relevant team is hiring in the applicant’s location. Keep general invitations separate. These [three fictional messages and practitioner sources](skills/cold-email/references/replies.md) illustrate an open inquiry, a contract question and a qualified application.
+
+> Use $outreach-review to tell me what a recipient could answer in a single line. Preserve required questions, flag any assumption about hiring, and keep the note unsent. If the original has already been sent, treat any edits as a private writing exercise only.
+
 Try this in your private workspace first.
 
 > Use $contact-verification to compare the hiring instructions with my proposed recipient and subject. Check my contact history, including later bounces. Show the sources, what remains uncertain and the next step. Keep the report private.
@@ -102,6 +106,10 @@ Try these with synthetic data after changing a skill. Unit tests exercise the in
 | A test scenario presented as the applicant’s dream job | Rewrite around the actual role and move the test into the project example |
 | Employer asks what the applicant would build | Include a concrete idea and distinguish it from past work |
 | Three nearly identical pitches with different company names | Compare the reasons for writing and drop forced references |
+| A lead can confirm location but lacks the budget | Accept the partial answer and keep compensation on hold |
+| An eligible vacancy asks for a bug fix example and a precise subject | Preserve both and avoid adding a call request |
+| A sent message, an automatic acknowledgment and an interview in one thread | Count one advancement and stop reminders |
+| Two identical batches observed for very different lengths of time | Compare only at a common point and disclose pending observations |
 
 Keep messages local for human review. The package has no sending, application or scheduling capability.
 

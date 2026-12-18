@@ -31,6 +31,16 @@ Expected result — product change only. Hiring, eligibility and pay are unknown
 | Check | [outreach-review](skills/outreach-review/SKILL.md) | Flag unsupported claims and contact conflicts |
 | Revisit | [outreach-follow-up](skills/outreach-follow-up/SKILL.md) | Check original send evidence and stop conditions |
 
+## Review a cold email
+
+For a verified contact route, try this in your private workspace.
+
+> Use $cold-email to revise this draft. Keep the employer’s required subject and questions. Lead with the workflow, show what I changed and how I checked it, then make the reply easy. Use $outreach-review to compare the revision with the original and flag unsupported claims. Keep everything unsent.
+
+For example, a fictional scheduler developer could replace “I have strong testing skills” with “I wrote a regression test for two participants who shared an ID. It checked that both stayed on the reservation.” See the [worked email](skills/cold-email/SKILL.md) and [review checklist](skills/outreach-review/SKILL.md).
+
+An employer invitation and explicit applicant permission can allow an exploratory question about missing location or pay details. Keep the opportunity on hold until qualified. A known mismatch, contact restriction or ban on AI writing still stops the draft.
+
 ## Optional Company Watch integration
 
 Save an update in [Company Watch](https://github.com/ElaiElaiElai1113/company-watch), open Saved and choose **Export brief**. Keep the JSON outside this repo. You can read it directly with the research skill or group saved updates using the offline helper.
@@ -38,6 +48,8 @@ Save an update in [Company Watch](https://github.com/ElaiElaiElai1113/company-wa
 ```sh
 python research.py ../my-search/research-*.json --history ../my-search/history.csv
 ```
+
+Add `--evidence` to include the matched projects’ contributions and optional verification notes in each update’s `evidence` list. This copies private text to standard output. Keep it in your private workspace. Existing exports work and missing notes appear as `null`. Without this flag, matches contain project names only. Confirm every claim against the underlying work before drafting.
 
 On shells without wildcard expansion, pass individual paths. The optional repeatable history argument reads CSV with a company or employer header, a list of JSON records or an applications object with jobs and optional excluded and events arrays. The helper prints JSON to standard output. It makes no network calls or application changes.
 
@@ -54,6 +66,9 @@ Try these with synthetic data after changing a skill. Unit tests exercise the in
 | Shared project without permission to publish code | Describe the scoped contribution, omit private links |
 | Saved email draft dated two weeks ago | No follow-up |
 | Verified send followed by an opt-out | Stop across channels |
+| Invitation, missing pay, no permission to inquire | Hold without drafting |
+| Same invitation with explicit permission and all other checks met | Label the inquiry exploratory, ask for the base range, keep the job on hold |
+| Separate evidence for six checks and one scenario | Avoid counting that scenario among the six without confirmation |
 
 Keep messages local for human review. The package has no sending, application or scheduling capability.
 

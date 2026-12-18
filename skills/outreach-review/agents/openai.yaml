@@ -1,4 +1,4 @@
 interface:
   display_name: "Outreach Review"
-  short_description: "Audit developer outreach for unsupported claims"
-  default_prompt: "Use $outreach-review to audit developer outreach for unsupported claims."
+  short_description: "Review email relevance, proof and contact rules"
+  default_prompt: "Use $outreach-review to review email relevance, proof and contact rules for private review."

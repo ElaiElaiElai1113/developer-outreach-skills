@@ -40,7 +40,15 @@ def history(paths):
     return names
 
 
-def queue(records, prior):
+def work_sample(match):
+    def note(key):
+        value = match.get(key)
+        return value.strip() if isinstance(value, str) and value.strip() else None
+
+    return {"name": match["name"], "proof": note("proof"), "verification": note("verification")}
+
+
+def queue(records, prior, *, evidence=False):
     grouped = {}
     for r in records:
         if r.get("format") != "company-watch/1":
@@ -62,10 +70,13 @@ def queue(records, prior):
                        "confirm hiring, geography and compensation", "verify contact policy"],
             "updates": {},
         })
-        group["updates"][r["id"]] = {
+        update = {
             "title": entry["title"], "url": entry["url"], "published": entry.get("published"),
             "matches": [m["name"] for m in r["matches"]]
         }
+        if evidence:
+            update["evidence"] = [work_sample(m) for m in r["matches"]]
+        group["updates"][r["id"]] = update
     return list(grouped.values())
 
 
@@ -73,9 +84,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exports", nargs="+", type=Path)
     parser.add_argument("--history", type=Path, action="append", default=[])
+    parser.add_argument("--evidence", action="store_true",
+                        help="Include private project contributions and checks in the local output")
     args = parser.parse_args()
     items = []
     for path in args.exports:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         items.extend(data if isinstance(data, list) else [data])
-    print(json.dumps(queue(items, history(args.history)), indent=2))
+    print(json.dumps(queue(items, history(args.history), evidence=args.evidence), indent=2))

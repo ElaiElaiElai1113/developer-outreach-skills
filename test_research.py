@@ -30,6 +30,21 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             queue([dict(self.r, entry=dict(url="javascript:alert(1)"))], set())
 
+    def test_optional_evidence_stays_private_by_default(self):
+        work = dict(name="Calendar", proof="Added a calendar", verification="Local test",
+                    link="https://example.org", notes="private")
+        row = dict(self.r, matches=[work, dict(name="Legacy")])
+        plain = queue([row], set())[0]["updates"]["a"]
+        self.assertEqual(plain["matches"], ["Calendar", "Legacy"])
+        self.assertNotIn("evidence", plain)
+        enriched = queue([row], set(), evidence=True)[0]
+        self.assertEqual(enriched["status"], "research only")
+        self.assertEqual(enriched["updates"]["a"]["evidence"], [
+            {"name": "Calendar", "proof": "Added a calendar", "verification": "Local test"},
+            {"name": "Legacy", "proof": None, "verification": None},
+        ])
+        self.assertEqual(queue([dict(row, demo=True)], set(), evidence=True), [])
+
     def test_install(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp)

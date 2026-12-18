@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contact Verification"
+  short_description: "Check recruiting addresses and past delivery failures"
+  default_prompt: "Use $contact-verification to check this employer’s contact route against my history and flag unresolved delivery risks."

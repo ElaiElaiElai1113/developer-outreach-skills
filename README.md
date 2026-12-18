@@ -1,8 +1,27 @@
 # Developer Outreach Skills
 
-Eleven Codex skills for researching potential employers, checking whether a remote role fits, and preparing one personal message for review. Start with a company, a published vacancy or a saved Company Watch update. No mail credentials, scraping accounts or AI API keys required by the included scripts.
+Twelve Codex skills to research employers, check a contact address and write a job inquiry in your own voice. Start with a company, a published vacancy or a saved Company Watch update. The included Python tools run without AI API keys or mail credentials.
 
-## Try it
+## Try the address checker in 30 seconds
+
+Run this offline demo from the repository with Python 3.10+. It uses fictional addresses and simulated DNS. No installation or account required.
+
+```sh
+python skills/contact-verification/scripts/check_routes.py --demo
+```
+
+| Company | What the checker found | Decision |
+| --- | --- | --- |
+| Ferry | Two matching pages and a mail server | **Review** the original pages and hiring instructions |
+| Grove | Only one source | **Hold** and look for independent confirmation |
+| Lake | Prior bounce in the contact log | **Block** a repeat approach |
+| Brook | Domain explicitly declines mail | **Block** this route |
+
+**Mailbox delivery stays unknown in every case.** The checker compares your observations, dates, proposed subject, aliases and private contact history. It cannot authenticate a website or check a recipient’s inbox. It never sends a message. With `--dns`, eligible domains go to your DNS resolver for a mail routing check.
+
+See the [input example and commands](skills/contact-verification/references/checks.md). Keep live data, output, resumes and message drafts outside this repo. Use fictional examples in public issues and demos.
+
+## Install the skills
 
 Use Python 3.10+ to copy the skills into a **private** workspace. The installer stops before replacing existing skills.
 
@@ -10,6 +29,8 @@ Use Python 3.10+ to copy the skills into a **private** workspace. The installer 
 python install.py ../my-search
 python -m unittest -v
 ```
+
+Upgrading an existing installation? Install into a fresh directory first, then compare the skill folders and preserve any private rules.
 
 Open that workspace in a new Codex session. Invoke a skill by name or ask Codex to read its `.agents/skills/<name>/SKILL.md` directly. Add your work location, acceptable arrangements, pay rules, proof, restricted sources and contact history privately. Results depend on the research access you provide.
 
@@ -27,13 +48,18 @@ Expected result — product change only. Hiring, eligibility and pay are unknown
 | Qualify | [eligibility-check](skills/eligibility-check/SKILL.md) | Pay, geography and other hard constraints |
 | Choose proof | [portfolio-matching](skills/portfolio-matching/SKILL.md) | One defensible contribution and its verification |
 | Choose route | [decision-maker-research](skills/decision-maker-research/SKILL.md) | Published contact route or hold |
+| Check address | [contact-verification](skills/contact-verification/SKILL.md) | Block, hold or present an email route for human review |
 | Draft | [cold-email](skills/cold-email/SKILL.md), [linkedin-outreach](skills/linkedin-outreach/SKILL.md), [referral-request](skills/referral-request/SKILL.md) | Pick one channel and one ask |
 | Check | [outreach-review](skills/outreach-review/SKILL.md) | Flag unsupported claims and contact conflicts |
 | Revisit | [outreach-follow-up](skills/outreach-follow-up/SKILL.md) | Check original send evidence and stop conditions |
 
 ## Review a cold email
 
-For a verified contact route, try this in your private workspace.
+Try this in your private workspace first.
+
+> Use $contact-verification to compare the hiring instructions with my proposed recipient and subject. Check my contact history, including later bounces. Show the sources, what remains uncertain and the next step. Keep the report private.
+
+Once the contact checks are resolved, try the writing skills.
 
 > Use $cold-email to revise this draft in my voice. Make it easy to see what work I’m looking for and why I’m writing to this team. Keep the employer’s required subject and answers. Use $outreach-review to read the result aloud, flag forced wording and check the evidence. Keep everything unsent.
 
@@ -66,6 +92,9 @@ Try these with synthetic data after changing a skill. Unit tests exercise the in
 | Shared project without permission to publish code | Describe the scoped contribution, omit private links |
 | Saved email draft dated two weeks ago | No follow-up |
 | Verified send followed by an opt-out | Stop across channels |
+| Sent receipt followed by a permanent delivery failure | Suppress the failed route and stop follow-up |
+| Same careers page twice with different tracking links | Hold for independent evidence |
+| Address confirmed but required subject changed | Correct the subject before review |
 | Invitation, missing pay, no permission to inquire | Hold without drafting |
 | Same invitation with explicit permission and all other checks met | Label the inquiry exploratory, ask for the base range, keep the job on hold |
 | Separate evidence for six checks and one scenario | Avoid counting that scenario among the six without confirmation |

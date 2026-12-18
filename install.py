@@ -12,7 +12,7 @@ def install(workspace: Path) -> int:
     if conflicts:
         raise SystemExit("Already present. Compare before updating: " + ", ".join(conflicts))
     for skill in directories:
-        shutil.copytree(skill, dest / skill.name)
+        shutil.copytree(skill, dest / skill.name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     return len(directories)
 
 

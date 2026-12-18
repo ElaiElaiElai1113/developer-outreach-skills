@@ -7,6 +7,8 @@ description: Review a job inquiry or referral draft against source evidence, can
 
 Inspect the source, sharing permission and evidence behind each claim independently. Check dates, exact recipient and company, role status, applicant restrictions, public links, channel rules, duplicates and opt-outs. Read each sentence as the recipient might. Flag implied sole ownership, assumptions about the team's needs, unverified production claims or private details. Verify any platform length limit.
 
+For a first email, repeat $contact-verification against the final recipient and subject. Check recent replies, delivery notices and parallel drafts again. Report the route decision separately from writing quality. Stop for blocks or unresolved holds. Record any explicit acceptance of a single official source separately. Check that every attachment was requested or is appropriate, belongs to this application and can be shared. A review result gives no permission to send.
+
 For cold email, compare the original and the proposed revision against these questions.
 
 - Does the official route welcome this approach? Preserve a supplied subject verbatim. Check mandatory answers, discovery disclosures, attachments and length limits before trimming.

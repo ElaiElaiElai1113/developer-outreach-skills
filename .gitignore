@@ -5,5 +5,11 @@ __pycache__/
 *.local.*
 *.csv
 *.json
+*.jsonl
+*.eml
+*.mbox
+*.log
+*.pdf
+*.docx
 private/
 .DS_Store

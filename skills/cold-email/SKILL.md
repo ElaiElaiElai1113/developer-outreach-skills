@@ -7,6 +7,8 @@ description: Draft or revise a developer job inquiry for a verified employer inb
 
 ## Decide whether a draft is appropriate
 
+Run $contact-verification before drafting a first approach. Stop on a block. Resolve holds first. If the only concern is one official source, explain that uncertainty and require explicit acceptance for that particular address. Permission to ask about unknown pay or location does not cover contact risks. Keep verification notes out of the email.
+
 Check the applicant’s current rules, the employer’s official instructions, prior approaches across channels, opt-outs and restrictions on AI assistance. Stop for conflicts, a duplicate approach, an unverified route, a hard eligibility failure or missing required evidence. Use a required form instead of writing to an unrelated inbox.
 
 - For a specific vacancy, require the applicant’s qualification checks to pass. Never use an open application to bypass a failed role screen.

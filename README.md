@@ -12,12 +12,15 @@ python skills/contact-verification/scripts/check_routes.py --demo
 
 | Company | What the checker found | Decision |
 | --- | --- | --- |
-| Ferry | Two matching pages and a mail server | **Review** the original pages and hiring instructions |
+| Ferry | Two independent hiring instructions and resolvable mail servers | **Review** the invitation and instructions |
+| Dune | A hiring page repeats the address in a privacy notice | **Hold** for stronger evidence |
 | Grove | Only one source | **Hold** and look for independent confirmation |
 | Lake | Prior bounce in the contact log | **Block** a repeat approach |
 | Brook | Domain explicitly declines mail | **Block** this route |
 
-**Mailbox delivery stays unknown in every case.** The checker compares your observations, dates, proposed subject, aliases and private contact history. It cannot authenticate a website or check a recipient’s inbox. It never sends a message. With `--dns`, eligible domains go to your DNS resolver for a mail routing check.
+**Mailbox delivery stays unknown in every case.** The checker compares your observations against contact history, requires evidence that the inbox is used for hiring and checks public mail routing with `--dns`. It cannot authenticate a website or determine whether someone reads an inbox. No test mail, SMTP probes or list uploads.
+
+**Updating an existing workflow?** Older records remain readable and will be held for context. Capture the hiring instruction and independent supporting evidence before ranking. Use `--final` to compare today's checks with the outgoing recipients and subjects. The [offline notice checker](skills/contact-verification/references/checks.md#delivery-notices) can match a bounce to a single sent email.
 
 See the [input example and commands](skills/contact-verification/references/checks.md). Keep live data, output, resumes and message drafts outside this repo. Use examples in public issues and demos.
 

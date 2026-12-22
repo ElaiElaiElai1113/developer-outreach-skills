@@ -21,12 +21,17 @@ Keep files outside the public repository. Use a JSON array. The following synthe
     "to": "jobs@ferry.example",
     "subject": "Open QA",
     "invited": true,
+    "purpose": "hiring",
+    "excerpt": "Send an open application by email",
     "source": "https://ferry.example/careers",
     "published": "mailto:jobs@ferry.example?subject=Open%20QA",
     "checked": "2026-01-12",
     "warnings": [],
     "second": {
-      "source": "https://ferry.example/team",
+      "source": "https://ferry.example/jobs/tester",
+      "purpose": "hiring",
+      "excerpt": "Email your CV to apply for the tester opening",
+      "independent": true,
       "published": "jobs@ferry.example",
       "checked": "2026-01-12"
     }
@@ -47,6 +52,19 @@ Marsh,contacted,,yes
 
 Compare company names after case, punctuation and common legal suffix normalization. Review collisions, alternative names and prior messages manually. A receipt with `delivery: "failed"` overrides a sent status. Mark temporary deferrals as `deferred` and wait for the final result. Keep the original error and its date in the private evidence log. Do not infer an opt-out from a delivery failure.
 
+## Evidence decisions
+
+Use final page URLs after redirects. Save a short verbatim instruction or link label as `excerpt` from each page. Check both the visible address and underlying link, including required subjects. The primary `purpose` must be `hiring` for the proposed approach. Verify that the second page is independently maintained, then set `second.independent` to true. Never count copied templates or translated copies. A longer excerpt from the same invitation is still one source.
+
+| Support | Required evidence |
+| --- | --- |
+| `two_hiring` | Another applicant instruction naming the same inbox. A distinct hiring section on a contact page can qualify. The other job need not be one the applicant is pursuing. |
+| `recent_hiring` | The employer dated the primary invitation within 30 days. Record its ISO date in top-level `issued` and use `second.purpose` of `contact` for an independent, general contact listing. |
+| `unconfirmed` | Hold for stronger evidence. Use `privacy`, `sales`, `support`, `footer` or `unknown` for such secondary listings even when the primary is recent. |
+| `single` | One source only. The checker leaves it on hold. |
+
+The 30-day window is a conservative screening choice. Never use a crawl date, copyright year or undated "now hiring" label as a publication date. These fields describe observations supplied by the reviewer. The checker can reject missing or identical excerpts but cannot authenticate claims or interpret the wording. Check restrictions and conflicting addresses by hand. Legacy rows need fresh observations.
+
 ## Optional DNS lookup
 
 ```sh
@@ -54,11 +72,13 @@ python -m pip install "dnspython>=2.6,<3"
 python scripts/check_routes.py /private/routes.json --history /private/contacts.csv --dns
 ```
 
-Only the domain is queried through the configured DNS resolver, once per eligible domain per run. Mailbox names, messages and history stay local. DNS is skipped for earlier conflicts. There is no SMTP connection or catch-all test.
+The configured DNS resolver receives the eligible domain for MX and advertised mail server names for A or AAAA. Mailbox names, messages and history stay local. No SMTP, catch-all or test mail. Resolve earlier conflicts before querying. The checker requires at least one direct public address per advertised host, including backups. A failed lookup warrants investigation and may be temporary.
 
 | Result | Interpretation |
 | --- | --- |
-| `mx` | Mail servers advertised. The mailbox and the servers’ ability to accept this message are unknown. |
+| `mx` | Advertised hosts resolved. Acceptance is unknown. |
+| `primary_unresolved` | No lowest-preference host resolved to a direct public address. Hold even if a backup resolves. |
+| `partial_mx`, `review_mx_set` | Hold for an unresolved peer or backup, or more than 12 advertised records. Check DNS again. A failed backup lookup cannot diagnose a bounce. |
 | `null_mx`, `nxdomain` | Explicit no-mail record or nonexistent domain. Stop and recheck the source. |
 | `no_mx` | An implicit mail route may exist. Hold for review. |
 | `invalid_mx`, `dns_error`, `timeout`, `unchecked` | Hold. Recheck configuration or try a domain lookup later. |
@@ -66,6 +86,26 @@ Only the domain is queried through the configured DNS resolver, once per eligibl
 | `skipped` | Resolve earlier evidence or contact history concerns first. |
 
 See [RFC 7505 on null MX](https://www.rfc-editor.org/rfc/rfc7505#section-3), [RFC 5321 on implicit routing](https://www.rfc-editor.org/rfc/rfc5321#section-5.1) and [DNS resolver exceptions](https://dnspython.readthedocs.io/en/stable/resolver-class.html).
+
+## Final review
+
+Refresh both observations on the local day of sending. Save a private JSON array in the same order containing the actual `company`, single `to` and exact `subject` of each remaining message. Include any `cc` or `bcc` fields. The checker refuses extra recipients. Use only the unsent group's routes and corresponding messages.
+
+```sh
+python scripts/check_routes.py /private/routes.json --history /private/contacts.csv --dns --final /private/outgoing.json
+```
+
+Compare the mail client to the supplied records, including attachments, body and recipients. Recheck recent conversations and failures before every group. The checker cannot access the mail client.
+
+## Delivery notices
+
+```sh
+python scripts/check_notice.py /private/sent.eml /private/notice.eml
+```
+
+Export the original sent message and its delivery notice privately. The offline helper matches the returned Message-ID and single recipient from a standard multipart delivery report. Exit 0 means a match only. Read the decision. A delayed action holds the route. A failed action blocks it, even after retries with a 4.x.x diagnostic. Exit 2 means hold for manual reconciliation, including forwarded notices, missing headers and multiple recipients. See [delivery actions in RFC 3464](https://www.rfc-editor.org/rfc/rfc3464#section-2.3.3).
+
+Verify authenticity, date, full diagnostic and conversation separately. Keep the notice ID and original receipt together. Update private history only with confirmed evidence. Neither helper changes a ledger. A matching report cannot establish that an inbox is missing.
 
 ## Results
 
@@ -77,6 +117,9 @@ See [RFC 7505 on null MX](https://www.rfc-editor.org/rfc/rfc7505#section-3), [RF
 | `single_source`, `duplicate_source` | Find an independent official source. If unavailable, disclose the uncertainty and follow the skill’s single-source rule. |
 | `refresh_source`, `check_source_domain`, `invalid_source` | Reopen the original source, check its ownership and record the observation date. |
 | `check_address`, `check_subject`, `check_address_or_subject` | Compare the intended message with the visible address, link target and required wording. |
+| `confirm_hiring_use`, `missing_context`, `confirm_independence`, `weak_corroboration` | Verify the applicant instruction, independent wording and second page's purpose. |
+| `batch_domain_overlap`, `domain_history` | Resolve shared domains and aliases across records. Never switch inboxes to evade a block. |
+| `refresh_before_send` | Reopen both original pages today. |
 | `dns_unchecked` | Run the optional lookup if appropriate or review the routing evidence manually. |
 
 Standard output is a JSON array with one-based input row, company, decision, reasons, DNS and mailbox state. Treat it as private because company names may reveal your search. Exit 0 means all rows reached human review or the demo completed. Exit 1 means one or more holds or blocks. Exit 2 means bad input or missing dependencies. No exit code authorizes contact.

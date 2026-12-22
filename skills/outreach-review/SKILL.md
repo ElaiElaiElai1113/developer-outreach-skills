@@ -9,6 +9,8 @@ Inspect the source, sharing permission and evidence behind each claim independen
 
 For a first email, repeat $contact-verification against the final recipient and subject. Check recent replies, delivery notices and parallel drafts again. Report the route decision separately from writing quality. Stop for blocks or unresolved holds. Record any explicit acceptance of a single official source separately. Check that every attachment was requested or is appropriate, belongs to this application and can be shared. A review result gives no permission to send.
 
+Use [the final comparison](../contact-verification/references/checks.md#final-review) on just the unsent group. Inspect the actual To, Cc, Bcc, subject, body and files again in the mail client. Pause between groups for new notices, changed instructions or duplicate drafts. Reconcile failures and delays before continuing. Never retry or automatically substitute another route.
+
 For cold email, compare the original and the proposed revision against these questions.
 
 - Does the official route welcome this approach? Preserve a supplied subject verbatim. Check mandatory answers, discovery disclosures, attachments and length limits before trimming.

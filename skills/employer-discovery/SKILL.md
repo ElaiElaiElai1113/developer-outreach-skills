@@ -15,7 +15,7 @@ First check the applicant’s eligibility rules. Within each group, favor recent
 
 For each shortlist entry, name the strongest reason to write now and what the recipient could actually decide. If only an evergreen invitation exists, say so. Keep a strong product match with weak hiring evidence below an equally good match with a live, eligible opening. Report a shortfall if the requested mix cannot be supported.
 
-Respect the designated channel. Prefer a named contact only when they explicitly invite this approach. A public team inbox with hiring instructions is suitable. Never guess a personal address, bypass a form or contact multiple people to raise the odds.
+Start with the designated channel. Look for an employer's careers invitation and a separate job ad, team page or contact section that explicitly names the same address for applicants. A recently dated hiring instruction plus an independent direct contact listing can also qualify for review. Record the actual wording and purpose before ranking with $contact-verification. Never infer purpose from an address prefix. Keep weak routes out of the shortlist even if this leaves a shortfall. Never guess a personal address, bypass a form or contact multiple people to raise the odds.
 
 For a requested mix, assign each employer one category. Count an active opening only when the proposed work itself meets the vacancy requirements. Record the requested and actual mix, observation dates and reasons for any gaps. A small team or a founder bio alone is insufficient. Favor a decision-maker who explicitly welcomes this inquiry when no required channel overrides that preference.
 

@@ -1,6 +1,6 @@
 ---
 name: cold-email
-description: Draft or revise a developer job inquiry for a verified employer inbox. Use for a specific role or a company that welcomes open introductions.
+description: Draft or revise a developer job inquiry after checking a published hiring route. Use for a specific role or a company that welcomes open introductions.
 ---
 
 # Write a job inquiry in the applicant’s own voice
@@ -9,7 +9,7 @@ description: Draft or revise a developer job inquiry for a verified employer inb
 
 For an editorial review of an already sent message, label any rewrite as retrospective only. Never create a new approach, restart a thread or treat the exercise as permission to follow up. Stop if the employer forbids AI writing.
 
-Run $contact-verification before drafting a first approach. Stop on a block. Resolve holds first. If the only concern is one official source, explain that uncertainty and require explicit acceptance for that particular address. Permission to ask about unknown pay or location does not cover contact risks. Keep verification notes out of the email.
+Run $contact-verification before drafting a first approach. A duplicated address in a privacy notice, sales page or footer adds no hiring evidence. Stop on a block. Resolve holds first. If the only concern is one official source, explain that uncertainty and require explicit acceptance for that particular address. Permission to ask about unknown pay or location does not cover contact risks. Keep verification notes out of the email.
 
 Check the applicant’s current rules, the employer’s official instructions, prior approaches across channels, opt-outs and restrictions on AI assistance. Stop for conflicts, a duplicate approach, an unverified route, a hard eligibility failure or missing required evidence. Use a required form instead of writing to an unrelated inbox.
 

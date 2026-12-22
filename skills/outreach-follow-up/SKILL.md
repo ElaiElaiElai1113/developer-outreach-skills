@@ -9,6 +9,8 @@ Match any delivery notice to the original message and recipient. A later failure
 
 Read the final action on a matched delivery notice. A final failure after retries is a failed send even when the diagnostic still shows a temporary code. Keep earlier delays for context. Stop for ambiguous evidence, an automatic reply, a contact ban or any previous follow-up. An employer or applicant pause overrides the default timing.
 
+Use [the offline notice check](../contact-verification/references/checks.md#delivery-notices) when original source files are available. Confirm the notice origin, original Message-ID, final recipient, action and date. Record a matched final failure once even after multiple delays. Distinguish a missing account, relay refusal and connection issue using the actual diagnostic. Leave an unconfirmed delivery unknown.
+
 Require a confirmed send record with date, channel, original text and thread or receipt evidence. Drafts, saved leads, unverified imports and scheduled messages never qualify. Check current replies, opt-outs, bounces, employer instructions and prior reminders across channels. If the applicant has an existing application follow-up workflow, defer to it and avoid duplicate reminders.
 
 Use the applicant's requested interval. Otherwise suggest a single check-in after seven calendar days. Calculate the due date in the applicant's time zone. On a response, rejection, filled position, earlier follow-up, conflicting records or missing proof, stop and report the reason. If due, reference the original request briefly, add one relevant update only if verified and offer a low-pressure close. Stay in the same thread.

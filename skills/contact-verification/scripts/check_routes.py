@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import csv
 from datetime import date
+import ipaddress
 import json
 from pathlib import Path
 import re
@@ -93,6 +94,39 @@ def evidence(route, today, domain, address, subject):
     return key, issues
 
 
+def evidence_strength(item, today, final):
+    """Evaluate recorded context, never infer intent from a URL or local part."""
+    other = item.get("second")
+    pages = [item] + ([other] if isinstance(other, dict) else [])
+    reasons = []
+    if final and any(p.get("checked") != today.isoformat() for p in pages):
+        reasons.append("refresh_before_send")
+    if item.get("purpose") != "hiring":
+        reasons.append("confirm_hiring_use")
+    excerpts = []
+    for page in pages:
+        context = page.get("excerpt")
+        words = re.findall(r"\w+", unicodedata.normalize("NFKC", context).casefold()) if isinstance(context, str) else []
+        if not words:
+            reasons.append("missing_context")
+        excerpts.append(" ".join(words))
+    if other is None:
+        return "single", reasons
+    if not isinstance(other, dict) or other.get("independent") is not True or excerpts[0] == excerpts[-1]:
+        return "unconfirmed", reasons + ["confirm_independence"]
+    if other.get("purpose") == "hiring":
+        return "two_hiring", reasons
+    # A separately sourced contact can corroborate a recently dated invitation.
+    if other.get("purpose") == "contact":
+        try:
+            issued = date.fromisoformat(item.get("issued"))
+            if 0 <= (today - issued).days <= 30 and issued <= date.fromisoformat(item.get("checked")):
+                return "recent_hiring", reasons
+        except (TypeError, ValueError):
+            pass
+    return "unconfirmed", reasons + ["weak_corroboration"]
+
+
 def mx_state(records):
     if not records:
         return "no_mx"
@@ -103,10 +137,36 @@ def mx_state(records):
     return "mx"
 
 
-def query_mx(domain):
+def reserved_domain(domain):
     reserved = ("example", "example.com", "example.net", "example.org", "test",
                 "local", "localhost", "invalid", "onion", "home.arpa", "internal")
-    if any(domain == suffix or domain.endswith("." + suffix) for suffix in reserved):
+    return any(domain == suffix or domain.endswith("." + suffix) for suffix in reserved)
+
+
+def public_target(host):
+    import dns.exception
+    import dns.resolver
+
+    if reserved_domain(host):
+        return False
+    for kind in ("A", "AAAA"):
+        try:
+            answer = dns.resolver.resolve(host + ".", kind, lifetime=4, search=False)
+            if str(answer.canonical_name).lower().rstrip(".") != host:
+                return False
+            for record in answer:
+                ip = ipaddress.ip_address(record.address)
+                if ip.is_global and not ip.is_multicast:
+                    return True
+        except dns.resolver.NXDOMAIN:
+            return False
+        except (dns.exception.DNSException, OSError, ValueError):
+            continue
+    return False
+
+
+def query_mx(domain):
+    if reserved_domain(domain):
         return "reserved"
 
     import dns.exception
@@ -114,7 +174,17 @@ def query_mx(domain):
 
     try:
         answer = dns.resolver.resolve(domain + ".", "MX", lifetime=4, search=False)
-        return mx_state([(r.preference, str(r.exchange)) for r in answer])
+        records = [(r.preference, str(r.exchange).lower()) for r in answer]
+        state = mx_state(records)
+        if state != "mx":
+            return state
+        if len(records) > 12:
+            return "review_mx_set"
+        priority = min(p for p, _ in records)
+        resolved = {host: public_target(host.removesuffix(".")) for host in sorted({h for _, h in records})}
+        if not any(resolved[h] for p, h in records if p == priority):
+            return "primary_unresolved"
+        return "mx" if all(resolved.values()) else "partial_mx"
     except dns.resolver.NXDOMAIN:
         return "nxdomain"
     except dns.resolver.NoAnswer:
@@ -148,7 +218,25 @@ def history_reason(row):
     return "check_history"
 
 
-def assess(records, history, today, lookup=None):
+def check_headers(row):
+    required = {"company", "to", "subject"}
+    for key, value in row.items():
+        normalized = key.strip().casefold()
+        if normalized in required and key != normalized:
+            raise ValueError("ambiguous message fields")
+        if normalized in {"cc", "bcc"} and value not in (None, "", []):
+            raise ValueError("extra recipients require review")
+
+
+def assess(records, history, today, lookup=None, *, final=None):
+    if final is not None:
+        if not final or len(final) != len(records):
+            raise ValueError("one final message required per route")
+        for route, draft in zip(records, final):
+            check_headers(route)
+            check_headers(draft)
+            if any(draft.get(k) != route.get(k) for k in ("company", "to", "subject")):
+                raise ValueError("reconcile final recipients and subjects before DNS")
     today = date.fromisoformat(today)
     old = []
     for row in history:
@@ -160,6 +248,7 @@ def assess(records, history, today, lookup=None):
         old.append((names(row), mailbox(target), history_reason(row)))
     keys = [(names(r), mailbox(r.get("to"))) for r in records]
     counts = Counter(k for company, addr in keys for k in company | {addr})
+    domains = Counter(addr.split("@")[1] for _, addr in keys if addr)
     cache = {}
     results = []
     for index, (item, (company, addr)) in enumerate(zip(records, keys), 1):
@@ -168,20 +257,26 @@ def assess(records, history, today, lookup=None):
             if company & previous or (addr and addr == target):
                 bucket = hold if reason in {"delivery_pending", "check_history"} else block
                 bucket.append(reason)
+            elif addr and target and addr.split("@")[1] == target.split("@")[1]:
+                hold.append("domain_history")
         if any(counts[k] > 1 for k in company | ({addr} if addr else set())):
             hold.append("batch_overlap")
         if item.get("invited") is not True:
             hold.append("verify_invitation")
-        if item.get("warnings"):
+        if not isinstance(item.get("warnings", []), list) or item.get("warnings"):
             hold.append("review_warnings")
         subject = item.get("subject")
         if not isinstance(subject, str) or not subject.strip() or re.search(r"[\x00-\x1f\x7f]", subject):
             hold.append("check_subject")
         dns = "skipped"
+        support, issues = evidence_strength(item, today, final is not None)
+        hold.extend(issues)
         if not addr:
             hold.append("check_address")
         else:
             domain = addr.split("@")[1]
+            if domains[domain] > 1:
+                hold.append("batch_domain_overlap")
             first, issues = evidence(item, today, domain, addr, subject)
             hold.extend(issues)
             second = item.get("second")
@@ -206,7 +301,7 @@ def assess(records, history, today, lookup=None):
                 hold.append("single_source")
         results.append(dict(row=index, company=item["company"],
                             decision="block" if block else "hold" if hold else "review",
-                            reasons=sorted(set(block + hold)), dns=dns, mailbox="unknown"))
+                            reasons=sorted(set(block + hold)), dns=dns, support=support, mailbox="unknown"))
     return results
 
 
@@ -244,8 +339,12 @@ def demo():
         addr = "careers@" + site
         return dict(company=name, to=addr, invited=True, checked="2026-01-12",
                     source="https://" + site + "/careers", published=addr, subject="Remote QA",
-                    second=dict(source="https://" + site + "/team", checked="2026-01-12", published=addr))
-    records = [sample("Ferry"), sample("Grove"), sample("Lake"), sample("Brook")]
+                    purpose="hiring", excerpt="Send open applications here",
+                    second=dict(source="https://" + site + "/jobs/qa", checked="2026-01-12",
+                                purpose="hiring", excerpt="Apply for QA by email", independent=True,
+                                published=addr))
+    records = [sample(n) for n in ("Ferry", "Grove", "Lake", "Brook", "Dune")]
+    records[-1]["second"].update(purpose="privacy", excerpt="Privacy requests")
     records[1].pop("second")
     old = [dict(company="Lake", status="bounced")]
     return assess(records, old, "2026-01-12", lambda d: "null_mx" if d == "brook.example" else "mx")
@@ -256,11 +355,12 @@ def main():
     parser.add_argument("routes", nargs="?", type=Path)
     parser.add_argument("--history", action="append", default=[], type=Path,
                         help="Private contact CSV or receipt JSON array. Repeat to combine.")
-    parser.add_argument("--dns", action="store_true", help="Query MX records for eligible domains")
+    parser.add_argument("--dns", action="store_true", help="Check MX records and public target addresses")
+    parser.add_argument("--final", type=Path, help="Require fresh sources and match final messages in order")
     parser.add_argument("--demo", action="store_true", help="Run an offline example")
     args = parser.parse_args()
     if args.demo:
-        if args.routes or args.history or args.dns:
+        if args.routes or args.history or args.dns or args.final:
             parser.error("use --demo alone")
         print(json.dumps(demo(), indent=2))
         return 0
@@ -271,11 +371,12 @@ def main():
         if not records:
             parser.error("no routes supplied")
         old = [r for path in args.history for r in load_rows(path, history=True)]
-        result = assess(records, old, date.today().isoformat(), query_mx if args.dns else None)
+        final = load_rows(args.final) if args.final else None
+        result = assess(records, old, date.today().isoformat(), query_mx if args.dns else None, final=final)
     except ImportError:
         parser.error("--dns requires dnspython. See the skill instructions.")
     except (ValueError, OSError, csv.Error):
-        parser.error("check file access, UTF-8, record structure, historical addresses and company names")
+        parser.error("check files and history, then match final company, single recipient and subject in order")
     print(json.dumps(result, indent=2))
     return int(any(r["decision"] != "review" for r in result))
 

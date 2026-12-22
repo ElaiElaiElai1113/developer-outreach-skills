@@ -16,8 +16,9 @@ import check_routes as check
 DAY = "2026-01-12"
 SAMPLE = dict(company="Ferry", to="join@ferry.example", source="https://ferry.example/jobs",
               published="mailto:join@ferry.example?subject=Open%20QA", subject="Open QA",
-              checked=DAY, invited=True)
-SECOND = dict(source="https://ferry.example/team", checked=DAY, published="join@ferry.example")
+              checked=DAY, invited=True, purpose="hiring", excerpt="Email your CV")
+SECOND = dict(source="https://ferry.example/jobs/qa", checked=DAY, published="join@ferry.example",
+              purpose="hiring", independent=True, excerpt="Apply here for QA")
 
 
 class ContactTests(unittest.TestCase):
@@ -52,9 +53,13 @@ class ContactTests(unittest.TestCase):
         for domain in ("ferry.example", "example.com", "a.local"):
             self.assertEqual(check.query_mx(domain), "reserved")
         resolve.assert_not_called()
-        resolve.return_value = [Mock(preference=10, exchange="mx.test.")]
+        answer = [Mock(address="8.8.8.8")]
+        addresses = Mock(canonical_name="mx.testmail.", __iter__=lambda self: iter(answer))
+        resolve.side_effect = [[Mock(preference=10, exchange="mx.testmail.")], addresses]
         self.assertEqual(check.query_mx("unit.testmail"), "mx")
-        resolve.assert_called_once_with("unit.testmail.", "MX", lifetime=4, search=False)
+        self.assertEqual([call.args for call in resolve.call_args_list],
+                         [("unit.testmail.", "MX"), ("mx.testmail.", "A")])
+        self.assertTrue(all(call.kwargs == dict(lifetime=4, search=False) for call in resolve.call_args_list))
         for failure, state in [(dns.resolver.NXDOMAIN, "nxdomain"), (dns.resolver.NoAnswer, "no_mx"),
                                (dns.exception.Timeout, "timeout"), (OSError, "dns_error")]:
             resolve.side_effect = failure
@@ -121,9 +126,69 @@ class ContactTests(unittest.TestCase):
         self.assertEqual(check.mx_state([]), "no_mx")
         self.assertEqual(check.mx_state([(10,"mail.ferry.example.")]), "mx")
         lookup = Mock(return_value="mx")
-        check.assess([SAMPLE,dict(SAMPLE,company="Other",to="team@ferry.example",
-                                 published="team@ferry.example")], [], DAY, lookup)
+        check.assess([SAMPLE], [], DAY, lookup)
         lookup.assert_called_once_with("ferry.example")
+
+    def test_context_is_required_even_with_two_matching_pages(self):
+        for extra in [dict(purpose="privacy"), dict(purpose="contact"), dict(independent="yes"),
+                      dict(excerpt="Email YOUR cv!"), dict(excerpt=" "), dict(purpose="footer")]:
+            spy = Mock()
+            result = self.one(second=dict(SECOND, **extra), lookup=spy)
+            self.assertEqual(result["decision"], "hold")
+            spy.assert_not_called()
+        for issued, decision in [("2025-12-13", "review"), ("2025-12-12", "hold"),
+                                 ("2026-01-13", "hold"), ("today", "hold")]:
+            result = self.one(issued=issued, second=dict(SECOND, purpose="contact"), lookup=lambda d: "mx")
+            self.assertEqual(result["decision"], decision)
+        self.assertEqual(self.one(issued=DAY, second=dict(SECOND, purpose="privacy"),
+                                  lookup=lambda d: "mx")["decision"], "hold")
+        self.assertEqual(self.one(purpose=None, second=SECOND, lookup=lambda d: "mx")["decision"], "hold")
+
+    def test_final_recheck(self):
+        row = dict(SAMPLE, second=SECOND)
+        for changes in (dict(to="other@ferry.example"), dict(company="Other"), dict(subject="Open"),
+                        dict(bcc="other@ferry.example"), dict(cC="other@ferry.example"),
+                        {" BCc ": ["other@ferry.example"]}, dict(To="other@ferry.example"),
+                        {"SUBJECT ": "Different"}, dict(Company="Another")):
+            spy = Mock()
+            with self.assertRaises(ValueError):
+                check.assess([row], [], DAY, spy, final=[dict(row, **changes)])
+            spy.assert_not_called()
+        with self.assertRaises(ValueError):
+            check.assess([row], [], DAY, final=[])
+        self.assertEqual(check.assess([row], [], DAY, lambda d: "mx", final=[row])[0]["decision"], "review")
+        old = dict(row, second=dict(SECOND, checked="2026-01-11"))
+        self.assertIn("refresh_before_send", check.assess([old], [], DAY, final=[row])[0]["reasons"])
+
+    def test_different_identity_same_domain_requires_review(self):
+        other = dict(company="Other", to="foo@ferry.example", status="bounced")
+        spy = Mock()
+        self.assertIn("domain_history", self.one(history=[other], second=SECOND, lookup=spy)["reasons"])
+        both = check.assess([SAMPLE, dict(SAMPLE, **other)], [], DAY, spy)
+        self.assertTrue(all("batch_domain_overlap" in row["reasons"] for row in both))
+        spy.assert_not_called()
+
+    @unittest.skipUnless(find_spec("dns"), "optional dnspython adapter")
+    @patch("dns.resolver.resolve")
+    def test_mail_targets(self, resolve):
+        import dns.resolver
+        mx = [Mock(preference=p, exchange=h) for p, h in [(0,"a.testmail."),(5,"b.testmail.")]]
+        def answer(host, ip):
+            return Mock(canonical_name=host, __iter__=lambda self: iter([Mock(address=ip)]))
+        v6 = answer("a.testmail.", "2001:4860:4860::8888")
+        v4 = answer("b.testmail.", "8.8.8.8")
+        resolve.side_effect = [mx, dns.resolver.NoAnswer, v6, v4]
+        self.assertEqual(check.query_mx("unit.testmail"), "mx")
+        resolve.side_effect = [mx, v6, dns.exception.Timeout, dns.resolver.NoAnswer]
+        self.assertEqual(check.query_mx("unit.testmail"), "partial_mx")
+        resolve.side_effect = [mx, answer("a.testmail.", "127.0.0.1"), dns.resolver.NoAnswer, v4]
+        self.assertEqual(check.query_mx("unit.testmail"), "primary_unresolved")
+        resolve.side_effect = [mx, v4, v4]  # CNAME on primary
+        self.assertEqual(check.query_mx("unit.testmail"), "primary_unresolved")
+        resolve.side_effect = [[Mock(preference=1, exchange="a.local.")]]
+        self.assertEqual(check.query_mx("unit.testmail"), "primary_unresolved")
+        for state in ("primary_unresolved", "partial_mx", "review_mx_set"):
+            self.assertEqual(self.one(second=SECOND, lookup=lambda d: state)["decision"], "hold")
 
     def test_installed_cli_offline_and_redaction(self):
         with TemporaryDirectory() as tmp:

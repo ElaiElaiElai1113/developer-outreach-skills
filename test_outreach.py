@@ -36,6 +36,15 @@ class Shortlist(unittest.TestCase):
         result = self.result(dict(self.lead, company="A", issued=ago(16)), self.lead)
         self.assertEqual(result["research"][0]["company"], "Cedar")
 
+    def test_graded_queue(self):
+        b = dict(self.lead, company="B", issued=None, grade="B", posting_issued=ago(20),
+                 manual_checked=str(today), active=True)
+        a = dict(self.lead, company="A", issued=ago(60), grade="A", active=True)
+        self.assertEqual([r["company"] for r in self.result(b, a, self.lead)["research"]], ["Cedar","A","B"])
+        for change in (dict(manual_checked=ago(1)), dict(signal="vacancy", eligibility="pass"),
+                       dict(posting_issued=ago(61)), dict(issued=ago(40))):
+            self.assertTrue(self.result(dict(b, **change))["hold"])
+
     def test_order_and_route(self):
         a = dict(self.lead, company="A", signal="general")
         b = dict(self.lead, company="B", route="shared")

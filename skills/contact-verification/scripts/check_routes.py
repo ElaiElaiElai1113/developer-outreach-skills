@@ -94,6 +94,29 @@ def evidence(route, today, domain, address, subject):
     return key, issues
 
 
+def age_days(page, today):
+    try:
+        issued = date.fromisoformat(page.get("issued"))
+        if str(issued) == page["issued"] and issued <= date.fromisoformat(page["checked"]):
+            return (today - issued).days
+    except (KeyError, TypeError, ValueError):
+        pass
+    return -1
+
+
+def documented(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def corroborated_intro(item, today):
+    other = item.get("second")
+    return (item.get("issued") is None and item.get("active") is True
+            and item.get("introduction") is True and isinstance(other, dict)
+            and other.get("purpose") == "hiring" and other.get("active") is True
+            and other.get("basis") == "separate_posting" and documented(other.get("role"))
+            and 0 <= age_days(other, today) <= 60)
+
+
 def evidence_strength(item, today, final):
     """Evaluate recorded context, never infer intent from a URL or local part."""
     other = item.get("second")
@@ -103,14 +126,24 @@ def evidence_strength(item, today, final):
         reasons.append("refresh_before_send")
     if item.get("purpose") != "hiring":
         reasons.append("confirm_hiring_use")
-    try:
-        issued = date.fromisoformat(item.get("issued"))
-        if issued.isoformat() != item["issued"] or issued > date.fromisoformat(item.get("checked")) or issued > today:
-            reasons.append("invalid_issue_date")
-        elif (today - issued).days > 30:
-            reasons.append("stale_invitation")
-    except (TypeError, ValueError):
-        reasons.append("invalid_issue_date" if item.get("issued") else "missing_issue_date")
+    age = age_days(item, today)
+    if item.get("active", True) is not True or (age > 30 and item.get("active") is not True):
+        reasons.append("recheck_open_status")
+    if corroborated_intro(item, today):
+        manual = item.get("manual")
+        if (not isinstance(manual, dict) or manual.get("checked") != str(today)
+                or not documented(manual.get("rationale"))
+                or any(page.get("checked") != str(today) for page in pages)):
+            reasons.append("manual_review_required")
+    elif item.get("issued") is None:
+        reasons.append("missing_issue_date")
+    elif age < 0:
+        reasons.append("invalid_issue_date")
+    elif age > 60:
+        reasons.append("stale_invitation")
+    if isinstance(other, dict) and ("issued" in other and not 0 <= age_days(other, today) <= 60
+                                   or other.get("active", True) is not True):
+        reasons.append("recheck_corroboration")
     excerpts = []
     for page in pages:
         context = page.get("excerpt")
@@ -129,7 +162,7 @@ def evidence_strength(item, today, final):
             or any(" " + a + " " in " " + b + " " for a, b in (excerpts, excerpts[::-1]))):
         return "unconfirmed", reasons + ["confirm_independence"]
     if other.get("purpose") == "hiring":
-        return "two_hiring", reasons
+        return "dated_posting" if corroborated_intro(item, today) else "two_hiring", reasons
     if other.get("purpose") == "contact" and not reasons:
         return "recent_hiring", reasons
     return "unconfirmed", reasons + ["weak_corroboration"]
@@ -289,7 +322,11 @@ def assess(records, history, today, lookup=None, *, final=None):
             hold.extend(issues)
             second = item.get("second")
             if second is not None:
-                key, issues = evidence(second, today, domain, addr, subject)
+                # A supporting vacancy can prescribe a subject only for its own role.
+                second_subject = subject
+                if support == "dated_posting" and documented(second.get("role_subject")):
+                    second_subject = second["role_subject"]
+                key, issues = evidence(second, today, domain, addr, second_subject)
                 hold.extend(issues)
                 if not key or key == first:
                     hold.append("duplicate_source")
@@ -307,28 +344,37 @@ def assess(records, history, today, lookup=None, *, final=None):
                         hold.append(dns)
             if second is None:
                 hold.append("single_source")
-        grade = "A"
         if block:
             grade = "D"
-        elif hold:
-            active = item.get("active") is True and support == "two_hiring"
-            grade = "B" if active and set(hold) <= {"stale_invitation", "missing_issue_date"} else "C"
+        elif set(hold) - {"manual_review_required"}:
+            grade = "C"
+        elif support == "dated_posting":
+            grade = "B"
+        else:
+            grade = "A+" if age_days(item, today) <= 30 else "A"
         results.append(dict(row=index, company=item["company"], grade=grade,
                             decision="block" if block else "hold" if hold else "review",
                             reasons=sorted(set(block + hold)), dns=dns, support=support, mailbox="unknown"))
-        if grade == "A" and (receipt := watch_receipt(item, today)):
+        if not hold and not block and (receipt := watch_receipt(item, today, grade)):
             results[-1]["watch_receipt"] = receipt
+    if final is not None and any(r["grade"] == "B" for r in results) and any(r["grade"] != "B" for r in results):
+        raise ValueError("Review grade B introductions separately.")
     return results
 
 
-def watch_receipt(item, today):
+def watch_receipt(item, today, grade):
     """Optional private handoff for today's independently checked Company Watch route."""
     digest = item.get("watch_digest")
     if (not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest)
             or any(p["checked"] != str(today) for p in (item, item["second"]))):
         return None
-    details = {k: item[k] for k in ("company", "source", "issued", "to", "subject")}
-    details.update(second=item["second"]["source"], grade="A", mailbox="unknown",
+    details = {k: item[k] for k in ("company", "source", "to", "subject")}
+    if grade == "B":
+        details.update(posting_issued=item["second"]["issued"], manual_checked=str(today),
+                       role=item["second"]["role"], active=True)
+    else:
+        details.update(issued=item["issued"], active=True)
+    details.update(second=item["second"]["source"], grade=grade, mailbox="unknown",
                    basis=item["second"]["basis"], dns="mx")
     return dict(digest=digest, checker="outreach-v2", checked=str(today),
                 verdict="pass", reference="Local route review " + digest[:12], outreach=details)

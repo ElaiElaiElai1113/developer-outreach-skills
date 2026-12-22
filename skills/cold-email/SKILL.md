@@ -7,7 +7,7 @@ description: Draft or revise a developer job inquiry after checking a published 
 
 ## Decide whether a draft is appropriate
 
-For a new first email require grade A from $contact-verification. Keep B and C in research and suppress D. A required form stays separate. Never claim that a recipient inbox is verified.
+Require a review decision for A+ (through day 30), A (through day 60 with active status confirmed), or a separately reviewed B introduction. Hold C and all single sources. Suppress D. B supports an open inquiry only. A required form stays separate. Never claim that a recipient inbox is verified.
 
 For an editorial review of an already sent message, label any rewrite as retrospective only. Never create a new approach, restart a thread or treat the exercise as permission to follow up. Stop if the employer forbids AI writing.
 

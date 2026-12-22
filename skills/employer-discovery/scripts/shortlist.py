@@ -87,14 +87,21 @@ def rank(data, today):
             reasons.append("check official invitation")
         if not row.get("checked") or not 0 <= (today - date.fromisoformat(row["checked"])).days <= 7:
             reasons.append("recheck date")
+        grade = row.get("grade")
+        field = "posting_issued" if grade == "B" else "issued"
         try:
-            issued = date.fromisoformat(row.get("issued"))
-            recent = (str(issued) == row["issued"] and issued <= date.fromisoformat(row["checked"])
-                      and 0 <= (today - issued).days <= 30)
+            issued = date.fromisoformat(row.get(field))
+            age = (today - issued).days
+            current = str(issued) == row[field] and issued <= date.fromisoformat(row["checked"])
         except (KeyError, TypeError, ValueError):
-            recent = False
-        if row.get("grade") != "A" or not recent:
-            reasons.append("require grade A and a recent dated invitation")
+            current, age = False, -1
+        allowed = (grade == "A+" and 0 <= age <= 30
+                   or grade == "A" and 0 <= age <= 60 and (age <= 30 or row.get("active") is True)
+                   or grade == "B" and signal in ("team", "general") and row.get("issued") is None
+                   and row.get("active") is True and row.get("checked") == row.get("manual_checked") == str(today)
+                   and 0 <= age <= 60)
+        if not current or not allowed or row.get("active", True) is not True:
+            reasons.append("resolve evidence grade, scope and dates")
         if signal not in ("vacancy", "team", "general"):
             reasons.append("no hiring invitation")
         if route == "form":
@@ -117,9 +124,11 @@ def rank(data, today):
                    "terms": int(gate == "pass"),
                    "route": int(route in ("named", "recruiting"))}
         result["research"].append(dict(record, score=sum(factors.values()), factors=factors,
-                                       signal=signal, grade="A", issued=str(issued), route=route, sample=sample, checked=row["checked"],
+                                       signal=signal, grade=grade, issued=row.get("issued"),
+                                       posting_issued=row.get("posting_issued") if grade == "B" else None, route=route, sample=sample, checked=row["checked"],
                                        source=row["source"], eligibility=gate))
-    result["research"].sort(key=lambda r: (-r["score"], -date.fromisoformat(r["issued"]).toordinal(),
+    result["research"].sort(key=lambda r: (("A+", "A", "B").index(r["grade"]), -r["score"],
+                                          -date.fromisoformat(r["issued"] or r["posting_issued"]).toordinal(),
                                           -r["sample"]["overlap"],
                                           r["route"] != "named",
                                           -date.fromisoformat(r["checked"]).toordinal(), r["company"]))
@@ -128,7 +137,7 @@ def rank(data, today):
 
 def example(today):
     lead = dict(company="Cedar", source="https://cedar.example/jobs", checked=today.isoformat(),
-                grade="A", issued=(today - timedelta(days=2)).isoformat(),
+                grade="A+", issued=(today - timedelta(days=2)).isoformat(),
                 evidence="The booking team invites introductions", signal="team",
                 history="clear", route="named", invited=True, contact="review",
                 eligibility="terms_unknown", exploratory=True, work=["double booking"])

@@ -57,16 +57,30 @@ Compare company names after case, punctuation and common legal suffix normalizat
 
 ## Evidence decisions
 
-Only **A** reaches review. This is a conservative screen, never a probability of delivery.
+A grade describes evidence quality. Require decision review before drafting. A B on hold is a research task.
 
 | Grade | Evidence and next step |
 | --- | --- |
-| A | Exact invited address on two corroborating pages, recent employer date, clear history and resolved mail routing. Review the underlying evidence. |
-| B | With `active: true` supported by a current role, two hiring instructions lack only a recent publication date. Hold and investigate. DNS may still be unchecked. |
+| A+ | Primary employer invitation up to 30 days old, independent corroboration, history and mail routing checks passed. |
+| A | Same requirements on days 31 through 60 with the invitation still active. |
+| B | Undated open invitation corroborated by an independently maintained active vacancy dated within 60 days. Hold until manual checks are recorded today. Never treat B as a vacancy. |
 | C | Weak, stale, conflicting or incomplete evidence. Hold and record what is missing. |
 | D | Blocked by a prior contact, suppression or domain failure. Do not retry. |
 
-Record the date of the primary invitation in `issued` as YYYY-MM-DD. It must be no later than the check date and at most 30 days old. A related vacancy cannot date an evergreen general invitation. Missing, invalid or stale dates have separate reason codes. Use `active` only when you have checked the underlying hiring activity. It cannot promote a route to A.
+Record the primary issue date in **issued** as YYYY-MM-DD, no later than the check date. For days 31 to 60 also set **active** true after confirming that hiring remains open. Do not omit an old date to use B.
+
+For B only, leave **issued** absent on the undated primary. Set **introduction** and **active** true after checking that the employer explicitly accepts this approach. Require **second.purpose** hiring, **second.basis** separate_posting and **second.active** true. Record the actual job title in **second.role** and employer publication date in **second.issued**. If only the corroborating vacancy specifies its own subject, preserve it in **second.role_subject**. Check it against its own exact mail link. A different mailbox, copied template, incidental address or a general contact page cannot qualify. A secondary vacancy proves only how the address is advertised.
+
+Check both pages today. Independently review the invitation, published addresses and links, separate ownership or editorial context, company legitimacy, restrictions and suitability of remote work. Keep any objections in warnings. After review add a manual object with checked (today) and rationale (specific evidence). These are human observations. A script cannot authenticate them. Keep B separate and repeat the check before each authorized group.
+
+Example additions to an undated record after actual review, retaining the two pages, addresses, excerpts and other fields from the input example.
+
+    "active": true, "introduction": true,
+    "manual": {"checked":"2026-01-12","rationale":"Careers welcomes QA introductions. Separate live tester advert directs CVs to this inbox."}
+
+In the existing second object include these fields.
+
+    "role":"QA tester", "issued":"2025-12-01", "active":true
 
 Record `second.basis` as `separate_posting`, `separate_team` or `separate_channel`. Explain the observable reason in `second.rationale`. A separate URL alone is insufficient. Matching or nested wording triggers a hold. Even different wording can be copied, so inspect the publisher and context yourself.
 
@@ -75,11 +89,11 @@ Use final page URLs after redirects. Save a short verbatim instruction or link l
 | Support | Required evidence |
 | --- | --- |
 | `two_hiring` | Another applicant instruction naming the same inbox. A distinct hiring section on a contact page can qualify. The other job need not be one the applicant is pursuing. |
-| `recent_hiring` | The employer dated the primary invitation within 30 days. Record its ISO date in top-level `issued` and use `second.purpose` of `contact` for an independent, general contact listing. |
+| `recent_hiring` | The employer dated the primary invitation within 60 days. Record its ISO date in top-level `issued` and use `second.purpose` of `contact` for an independent, general contact listing. |
 | `unconfirmed` | Hold for stronger evidence. Use `privacy`, `sales`, `support`, `footer` or `unknown` for such secondary listings even when the primary is recent. |
 | `single` | One source only. The checker leaves it on hold. |
 
-The 30-day window is a conservative screening choice. Never use a crawl date, copyright year or undated "now hiring" label as a publication date. These fields describe observations supplied by the reviewer. The checker can reject missing or identical excerpts but cannot authenticate claims or interpret the wording. Check restrictions and conflicting addresses by hand. Legacy rows need fresh observations.
+The 60-day window is a conservative screening choice. Never use a crawl date, copyright year or undated "now hiring" label as a publication date. These fields describe observations supplied by the reviewer. The checker can reject missing or identical excerpts but cannot authenticate claims or interpret the wording. Check restrictions and conflicting addresses by hand. Legacy rows need fresh observations.
 
 ## Optional DNS lookup
 
@@ -127,7 +141,7 @@ Create the checkpoint only after inspecting messages, spam, drafts, notices and 
 
 ## Company Watch
 
-Optionally supply the saved route digest in watch_digest. With both observations checked today and grade A, copy only the nested watch_receipt into the private route-results.json array for the outreach-v2 checker. Match aliases and restrictions manually. A missing receipt means hold. Never reuse a stale pass. The optional receipt contains private contact data and permits manual draft review only.
+Optionally supply the saved route digest in watch_digest. With both observations checked today and a review decision, copy only the nested watch_receipt into the private route-results.json array for the outreach-v2 checker. Match aliases and restrictions manually. A missing receipt means hold. Never reuse a stale pass. The optional receipt contains private contact data and permits manual draft review only.
 
 ## Delivery notices
 

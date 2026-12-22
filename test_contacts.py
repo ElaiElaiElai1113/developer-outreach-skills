@@ -192,7 +192,50 @@ class ContactTests(unittest.TestCase):
                                   lookup=lambda d: "mx")["decision"], "hold")
         self.assertEqual(self.one(purpose=None, second=SECOND, lookup=lambda d: "mx")["decision"], "hold")
 
-    def test_undated_recruiting_pages_never_reach_review(self):
+    def test_extended_window(self):
+        for issued, active, grade in [("2025-12-13", True, "A+"), ("2025-12-12", True, "A"),
+                                      ("2025-11-13", True, "A"), ("2025-11-12", True, "C"),
+                                      ("2025-11-13", False, "C")]:
+            row = self.one(issued=issued, active=active, second=SECOND, lookup=lambda _: "mx")
+            self.assertEqual(row["grade"], grade)
+        self.assertEqual(self.one(active=False, second=SECOND, lookup=lambda _: "mx")["decision"], "hold")
+
+    def test_independent_posting_is_for_manual_introductions_only(self):
+        second = dict(SECOND, active=True, issued="2025-11-13", role="QA engineer")
+        review = dict(checked=DAY, rationale="Confirmed active role and open invitation on original pages")
+        route = dict(issued=None, active=True, introduction=True, second=second)
+        def run(**changes):
+            return self.one(lookup=lambda _: "mx", **dict(route, **changes))
+        self.assertEqual(run()["grade"], "B")
+        self.assertEqual(run()["decision"], "hold")
+        self.assertEqual(run(manual=review)["decision"], "review")
+        self.assertNotIn("watch_receipt", run(watch_digest="b"*64))
+        for extra in (dict(issued="2025-11-12"), dict(issued="2026-01-13"), dict(issued=""),
+                      dict(issued="20260112"), dict(role=""), dict(active=False), dict(basis="separate_team"),
+                      dict(purpose="contact"), dict(published="other@ferry.example"), dict(source=SAMPLE["source"])):
+            self.assertNotEqual(run(second=dict(second, **extra), manual=review)["decision"], "review")
+        for changes in (dict(issued="2020-01-01"), dict(issued="junk"), dict(introduction=False),
+                        dict(active=False), dict(checked="2026-01-11"), dict(warnings=["no AI"])):
+            self.assertEqual(run(manual=review, **changes)["decision"], "hold")
+        self.assertEqual(run(manual=dict(review, checked="2026-01-11"))["decision"], "hold")
+        self.assertEqual(run(manual=review, history=[dict(company="Ferry",status="bounced")])["grade"], "D")
+
+    def test_role_subject_and_separate_final_group(self):
+        second = dict(SECOND, active=True, issued=DAY, role="QA engineer",
+                      published="mailto:join@ferry.example?subject=QA%20role", role_subject="QA role")
+        review = dict(checked=DAY, rationale="Confirmed hiring on both employer pages")
+        intro = dict(SAMPLE, issued=None, active=True, introduction=True, second=second, manual=review)
+        other = json.loads(json.dumps(dict(SAMPLE, second=SECOND)).replace("Ferry", "Other").replace("ferry.example", "other.example"))
+        def assess(rows):
+            return check.assess(rows, [], DAY, lambda _: "mx", final=rows)
+        self.assertEqual(assess([intro])[0]["decision"], "review")
+        self.assertEqual(assess([other])[0]["decision"], "review")
+        with self.assertRaisesRegex(ValueError, "separately"):
+            assess([other, intro])
+        second["role_subject"] = "Something else"
+        self.assertEqual(assess([intro])[0]["decision"], "hold")
+
+    def test_undated_without_a_dated_posting_never_reaches_review(self):
         for prefix, purpose in [("careers", "contact"), ("work", "hiring")]:
             address = prefix + "@ferry.example"
             row = dict(SAMPLE, to=address, published=address,
@@ -203,8 +246,8 @@ class ContactTests(unittest.TestCase):
             self.assertIn("missing_issue_date", result["reasons"])
         for issued in ["2025-12-12", "2026-01-13", "20260112", None]:
             self.assertEqual(self.one(issued=issued, second=SECOND, lookup=lambda _: "mx")["decision"], "hold")
-        self.assertEqual(self.one(issued="2025-12-13", second=SECOND, lookup=lambda _: "mx")["grade"], "A")
-        self.assertEqual(self.one(issued=None, active=True, second=SECOND)["grade"], "B")
+        self.assertEqual(self.one(issued="2025-12-13", second=SECOND, lookup=lambda _: "mx")["grade"], "A+")
+        self.assertEqual(self.one(issued=None, active=True, second=SECOND)["grade"], "C")
         self.assertEqual(self.one(issued=None, second=SECOND, history=[dict(company="Ferry", status="bounced")])["grade"], "D")
         self.assertEqual(self.one(checked="2026-01-11", second=SECOND)["decision"], "hold")
 

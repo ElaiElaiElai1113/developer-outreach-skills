@@ -7,7 +7,7 @@ import re
 from statistics import median
 
 URL = re.compile(r"https?://\S+", re.I)
-TERMS = re.compile(r"\b(?:pay|salary|compensation|rate|rates|budget|fee|fees|wages?)\b", re.I)
+TERMS = re.compile(r"\b(?:pay|salary|compensation|rate|rates|budget|hourly\s+range|fee|fees|wages?)\b", re.I)
 
 
 def unique_fields(pairs):

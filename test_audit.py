@@ -33,6 +33,10 @@ class DraftAudit(unittest.TestCase):
         self.assertIn("review_reader_decisions", self.flags(decision_count=True))
         self.assertIn("review_reader_decisions", self.flags(decision_count=2))
 
+    def test_hourly_range_is_a_pay_request(self):
+        self.assertIn("check_trial_wording", self.flags(body="What hourly range do you offer?"))
+        self.assertNotIn("check_trial_wording", self.flags(body="How do you handle hourly imports?"))
+
     def test_links_and_language(self):
         link = "https://sample.example/pay?view=work"
         data = dict(body="Would you consider me?\n" + link, proof=link)

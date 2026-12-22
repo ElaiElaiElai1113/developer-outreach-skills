@@ -21,6 +21,7 @@ Keep files outside the public repository. Use a JSON array. The following synthe
     "to": "jobs@ferry.example",
     "subject": "Open QA",
     "invited": true,
+    "issued": "2026-01-02",
     "purpose": "hiring",
     "excerpt": "Send an open application by email",
     "source": "https://ferry.example/careers",
@@ -32,6 +33,8 @@ Keep files outside the public repository. Use a JSON array. The following synthe
       "purpose": "hiring",
       "excerpt": "Email your CV to apply for the tester opening",
       "independent": true,
+      "basis": "separate_posting",
+      "rationale": "QA advert carries its own hiring lead and role-specific instructions",
       "published": "jobs@ferry.example",
       "checked": "2026-01-12"
     }
@@ -53,6 +56,19 @@ Marsh,contacted,,yes
 Compare company names after case, punctuation and common legal suffix normalization. Review collisions, alternative names and prior messages manually. A receipt with `delivery: "failed"` overrides a sent status. Mark temporary deferrals as `deferred` and wait for the final result. Keep the original error and its date in the private evidence log. Do not infer an opt-out from a delivery failure.
 
 ## Evidence decisions
+
+Only **A** reaches review. This is a conservative screen, never a probability of delivery.
+
+| Grade | Evidence and next step |
+| --- | --- |
+| A | Exact invited address on two corroborating pages, recent employer date, clear history and resolved mail routing. Review the underlying evidence. |
+| B | With `active: true` supported by a current role, two hiring instructions lack only a recent publication date. Hold and investigate. DNS may still be unchecked. |
+| C | Weak, stale, conflicting or incomplete evidence. Hold and record what is missing. |
+| D | Blocked by a prior contact, suppression or domain failure. Do not retry. |
+
+Record the date of the primary invitation in `issued` as YYYY-MM-DD. It must be no later than the check date and at most 30 days old. A related vacancy cannot date an evergreen general invitation. Missing, invalid or stale dates have separate reason codes. Use `active` only when you have checked the underlying hiring activity. It cannot promote a route to A.
+
+Record `second.basis` as `separate_posting`, `separate_team` or `separate_channel`. Explain the observable reason in `second.rationale`. A separate URL alone is insufficient. Matching or nested wording triggers a hold. Even different wording can be copied, so inspect the publisher and context yourself.
 
 Use final page URLs after redirects. Save a short verbatim instruction or link label as `excerpt` from each page. Check both the visible address and underlying link, including required subjects. The primary `purpose` must be `hiring` for the proposed approach. Verify that the second page is independently maintained, then set `second.independent` to true. Never count copied templates or translated copies. A longer excerpt from the same invitation is still one source.
 
@@ -92,10 +108,26 @@ See [RFC 7505 on null MX](https://www.rfc-editor.org/rfc/rfc7505#section-3), [RF
 Refresh both observations on the local day of sending. Save a private JSON array in the same order containing the actual `company`, single `to` and exact `subject` of each remaining message. Include any `cc` or `bcc` fields. The checker refuses extra recipients. Use only the unsent group's routes and corresponding messages.
 
 ```sh
-python scripts/check_routes.py /private/routes.json --history /private/contacts.csv --dns --final /private/outgoing.json
+python scripts/check_routes.py /private/routes.json --history /private/contacts.csv --dns --final /private/outgoing.json --log /private/sent.json --checkpoint /private/inbox.json
 ```
 
 Compare the mail client to the supplied records, including attachments, body and recipients. Recheck recent conversations and failures before every group. The checker cannot access the mail client.
+
+Use the complete reconciled sent log, including past failures. Supply a JSON array with one row per first send. Keep all other history inputs. Use [] only for a genuinely empty sent history. Each row includes company, receipt, status "sent", reconciled true, the offset-aware send timestamp sent_at, and events. Retain the original recipient and mark failures as dated events. Example files for a group after one failed attempt follow.
+
+```json
+[{"company":"Lake","receipt":"m1","status":"sent","sent_at":"2026-01-10T09:00:00+00:00","reconciled":true,"events":[{"kind":"failed","date":"2026-01-10","evidence":"notice 1"}]}]
+```
+
+```json
+{"checked_at":"2026-01-12T10:00:00+00:00","inbox_clear":true,"latest":"m1","sent_count":1,"reviewed_failures":["m1"]}
+```
+
+Create the checkpoint only after inspecting messages, spam, drafts, notices and exclusions. List all investigated failed receipt IDs. Use null for latest if empty. The checkpoint expires in 15 minutes. The default limit is five and the interval is 24 hours from the most recent send. Respect any stricter local rules. Public CLI options --limit and --hours take positive integers. Both files are manual records. The checker cannot poll Gmail, enforce the actual sends or detect an omitted history by itself. Pause at any new notice and reconcile before proceeding.
+
+## Company Watch
+
+Optionally supply the saved route digest in watch_digest. With both observations checked today and grade A, copy only the nested watch_receipt into the private route-results.json array for the outreach-v2 checker. Match aliases and restrictions manually. A missing receipt means hold. Never reuse a stale pass. The optional receipt contains private contact data and permits manual draft review only.
 
 ## Delivery notices
 
@@ -105,7 +137,7 @@ python scripts/check_notice.py /private/sent.eml /private/notice.eml
 
 Export the original sent message and its delivery notice privately. The offline helper matches the returned Message-ID and single recipient from a standard multipart delivery report. Exit 0 means a match only. Read the decision. A delayed action holds the route. A failed action blocks it, even after retries with a 4.x.x diagnostic. Exit 2 means hold for manual reconciliation, including forwarded notices, missing headers and multiple recipients. See [delivery actions in RFC 3464](https://www.rfc-editor.org/rfc/rfc3464#section-2.3.3).
 
-Verify authenticity, date, full diagnostic and conversation separately. Keep the notice ID and original receipt together. Update private history only with confirmed evidence. Neither helper changes a ledger. A matching report cannot establish that an inbox is missing.
+The category groups status codes by address, routing, policy or other. Review the diagnostic before attributing a cause. Verify authenticity, date, full diagnostic and conversation separately. Keep the notice ID and original receipt together. Update private history only with confirmed evidence. Neither helper changes a ledger. A matching report cannot establish that an inbox is missing.
 
 ## Results
 
@@ -114,7 +146,7 @@ Verify authenticity, date, full diagnostic and conversation separately. Keep the
 | `prior_contact`, `failed_route`, `opt_out` | Stop new contact. Check original records. An opt-out applies across channels. |
 | `delivery_pending`, `check_history`, `batch_overlap` | Reconcile the delivery notice, earlier interaction or duplicate rows privately. |
 | `verify_invitation`, `review_warnings` | Check the employer’s hiring instructions and resolve any concerns before sharing information. |
-| `single_source`, `duplicate_source` | Find an independent official source. If unavailable, disclose the uncertainty and follow the skill’s single-source rule. |
+| `single_source`, `duplicate_source` | Find an independent official source. Hold if independent confirmation remains unavailable. |
 | `refresh_source`, `check_source_domain`, `invalid_source` | Reopen the original source, check its ownership and record the observation date. |
 | `check_address`, `check_subject`, `check_address_or_subject` | Compare the intended message with the visible address, link target and required wording. |
 | `confirm_hiring_use`, `missing_context`, `confirm_independence`, `weak_corroboration` | Verify the applicant instruction, independent wording and second page's purpose. |

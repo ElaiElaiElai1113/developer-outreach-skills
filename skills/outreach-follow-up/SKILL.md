@@ -5,6 +5,8 @@ description: Review confirmed developer outreach for follow-up timing, delivery 
 
 # Check sent evidence before drafting a single follow-up
 
+Compare reconciled failures by contact source, grade, route and hiring activity. Count one final failure per first send even after delays. Keep automated acknowledgments, useful replies and uncertain delivery separate. Preserve unknown grades for historical records. Use the [event guide](references/outcomes.md#compare-sources).
+
 Match any delivery notice to the original message and recipient. A later failure overrides a sent receipt. Stop after a permanent failure (5.x.x), including a policy rejection. Record the specific reason privately without assuming the mailbox is missing. For a temporary issue (4.x.x), wait for the final outcome without resending. Hold ambiguous notices for investigation. Never switch inboxes or channels to get around a failure or opt-out. See [enhanced mail status codes](https://www.rfc-editor.org/rfc/rfc3463#section-2).
 
 Read the final action on a matched delivery notice. A final failure after retries is a failed send even when the diagnostic still shows a temporary code. Keep earlier delays for context. Stop for ambiguous evidence, an automatic reply, a contact ban or any previous follow-up. An employer or applicant pause overrides the default timing.

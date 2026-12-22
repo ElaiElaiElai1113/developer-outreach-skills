@@ -2,7 +2,7 @@
 import argparse
 from collections import Counter
 import csv
-from datetime import date
+from datetime import date, datetime, timedelta
 import ipaddress
 import json
 from pathlib import Path
@@ -103,6 +103,14 @@ def evidence_strength(item, today, final):
         reasons.append("refresh_before_send")
     if item.get("purpose") != "hiring":
         reasons.append("confirm_hiring_use")
+    try:
+        issued = date.fromisoformat(item.get("issued"))
+        if issued.isoformat() != item["issued"] or issued > date.fromisoformat(item.get("checked")) or issued > today:
+            reasons.append("invalid_issue_date")
+        elif (today - issued).days > 30:
+            reasons.append("stale_invitation")
+    except (TypeError, ValueError):
+        reasons.append("invalid_issue_date" if item.get("issued") else "missing_issue_date")
     excerpts = []
     for page in pages:
         context = page.get("excerpt")
@@ -112,18 +120,18 @@ def evidence_strength(item, today, final):
         excerpts.append(" ".join(words))
     if other is None:
         return "single", reasons
-    if not isinstance(other, dict) or other.get("independent") is not True or excerpts[0] == excerpts[-1]:
+    if not isinstance(other, dict):
+        return "unconfirmed", reasons + ["confirm_independence"]
+    note = other.get("rationale")
+    if (other.get("independent") is not True
+            or other.get("basis") not in ("separate_posting", "separate_team", "separate_channel")
+            or not isinstance(note, str) or not note.strip()
+            or any(" " + a + " " in " " + b + " " for a, b in (excerpts, excerpts[::-1]))):
         return "unconfirmed", reasons + ["confirm_independence"]
     if other.get("purpose") == "hiring":
         return "two_hiring", reasons
-    # A separately sourced contact can corroborate a recently dated invitation.
-    if other.get("purpose") == "contact":
-        try:
-            issued = date.fromisoformat(item.get("issued"))
-            if 0 <= (today - issued).days <= 30 and issued <= date.fromisoformat(item.get("checked")):
-                return "recent_hiring", reasons
-        except (TypeError, ValueError):
-            pass
+    if other.get("purpose") == "contact" and not reasons:
+        return "recent_hiring", reasons
     return "unconfirmed", reasons + ["weak_corroboration"]
 
 
@@ -299,10 +307,31 @@ def assess(records, history, today, lookup=None, *, final=None):
                         hold.append(dns)
             if second is None:
                 hold.append("single_source")
-        results.append(dict(row=index, company=item["company"],
+        grade = "A"
+        if block:
+            grade = "D"
+        elif hold:
+            active = item.get("active") is True and support == "two_hiring"
+            grade = "B" if active and set(hold) <= {"stale_invitation", "missing_issue_date"} else "C"
+        results.append(dict(row=index, company=item["company"], grade=grade,
                             decision="block" if block else "hold" if hold else "review",
                             reasons=sorted(set(block + hold)), dns=dns, support=support, mailbox="unknown"))
+        if grade == "A" and (receipt := watch_receipt(item, today)):
+            results[-1]["watch_receipt"] = receipt
     return results
+
+
+def watch_receipt(item, today):
+    """Optional private handoff for today's independently checked Company Watch route."""
+    digest = item.get("watch_digest")
+    if (not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest)
+            or any(p["checked"] != str(today) for p in (item, item["second"]))):
+        return None
+    details = {k: item[k] for k in ("company", "source", "issued", "to", "subject")}
+    details.update(second=item["second"]["source"], grade="A", mailbox="unknown",
+                   basis=item["second"]["basis"], dns="mx")
+    return dict(digest=digest, checker="outreach-v2", checked=str(today),
+                verdict="pass", reference="Local route review " + digest[:12], outreach=details)
 
 
 def unique_fields(pairs):
@@ -337,17 +366,78 @@ def demo():
     def sample(name):
         site = name.lower() + ".example"
         addr = "careers@" + site
-        return dict(company=name, to=addr, invited=True, checked="2026-01-12",
+        return dict(company=name, to=addr, invited=True, checked="2026-01-12", issued="2026-01-05",
                     source="https://" + site + "/careers", published=addr, subject="Remote QA",
                     purpose="hiring", excerpt="Send open applications here",
                     second=dict(source="https://" + site + "/jobs/qa", checked="2026-01-12",
                                 purpose="hiring", excerpt="Apply for QA by email", independent=True,
+                                basis="separate_team", rationale="Recruiting team maintains its own directory",
                                 published=addr))
     records = [sample(n) for n in ("Ferry", "Grove", "Lake", "Brook", "Dune")]
     records[-1]["second"].update(purpose="privacy", excerpt="Privacy requests")
     records[1].pop("second")
     old = [dict(company="Lake", status="bounced")]
     return assess(records, old, "2026-01-12", lambda d: "null_mx" if d == "brook.example" else "mx")
+
+
+def group_guard(count, log, checkpoint, now, limit=5, hours=24, history=()):
+    """Check an operator's recent inbox review against the entire sent log."""
+    if (type(limit) is not int or limit < 1 or type(hours) is not int or hours < 1
+            or not 1 <= count <= limit):
+        raise ValueError("Check group size or observation interval.")
+    verified = datetime.fromisoformat(checkpoint["checked_at"])
+    if (verified.utcoffset() is None or now.utcoffset() is None
+            or not timedelta() <= now - verified <= timedelta(minutes=15)
+            or checkpoint.get("inbox_clear") is not True):
+        raise ValueError("Refresh and reconcile inbox, spam, drafts and notices.")
+    failed, seen, logged, suppressed = set(), {}, set(), set()
+    latest = None
+    for row in log:
+        key = row["receipt"]
+        sent = datetime.fromisoformat(row["sent_at"])
+        if (row.get("status") != "sent" or row.get("reconciled") is not True
+                or not isinstance(key, str) or not key.strip() or key in seen
+                or sent.utcoffset() is None or sent > verified or not isinstance(row["events"], list)):
+            raise ValueError("Reconcile every send before proceeding.")
+        seen[key] = names(row)
+        logged.update(seen[key])
+        latest = max(latest or (sent, key), (sent, key))
+        events = {event["kind"] for event in row["events"]}
+        if (events - {"interview", "proceed", "referral", "clarified", "decline", "reply", "automatic",
+                      "failed", "delayed", "opt_out", "closed", "followed_up", "conflict"}
+                or (history_reason(row) == "failed_route" and "failed" not in events)
+                or str(row.get("delivery")).strip().casefold() in ("delayed", "deferred", "pending", "conflict")):
+            raise ValueError("Reconcile all delivery evidence as dated events.")
+        if "conflict" in events or ("delayed" in events and "failed" not in events):
+            raise ValueError("Resolve pending notices or conflicts.")
+        if "failed" in events:
+            failed.add(key)
+            suppressed.update(names(row))
+    for previous in history:
+        identities = names(previous)
+        ids = {previous[k] for k in ("mid", "receipt") if previous.get(k)}
+        receipt = next(iter(ids), None)
+        status = str(previous.get("status", "")).strip().casefold()
+        delivery = str(previous.get("delivery", "")).strip().casefold()
+        states = {status, delivery} | {event["kind"] for event in previous.get("events", [])}
+        if ("conflict" in states or previous.get("reconciled") is False or len(ids) > 1
+                or (receipt and not identities & seen.get(receipt, set()))):
+            raise ValueError("Resolve conflicting or missing send records.")
+        # A sent status suppresses repeat contact but can conceal a later delay.
+        if states & {"delayed", "deferred", "pending", "soft_bounce"} and receipt not in failed:
+            raise ValueError("Resolve outstanding delivery notices against the exact receipt.")
+        if states & {"failed", "bounced", "bounce", "hard_bounce"}:
+            if (receipt and receipt not in failed) or not identities & suppressed:
+                raise ValueError("Reconcile the failure against its original send.")
+        if status == "sent" and not identities & logged:
+            raise ValueError("Restore missing sends in the complete log.")
+    if latest and now - latest[0] < timedelta(hours=hours):
+        raise ValueError("Wait for the observation interval after the last send.")
+    if (checkpoint["latest"] != (latest[1] if latest else None)
+            or type(checkpoint["sent_count"]) is not int or checkpoint["sent_count"] != len(seen)
+            or not isinstance(checkpoint["reviewed_failures"], list)
+            or sorted(failed) != sorted(checkpoint["reviewed_failures"])):
+        raise ValueError("Recheck send count, last receipt and every failure before continuing.")
 
 
 def main():
@@ -357,10 +447,14 @@ def main():
                         help="Private contact CSV or receipt JSON array. Repeat to combine.")
     parser.add_argument("--dns", action="store_true", help="Check MX records and public target addresses")
     parser.add_argument("--final", type=Path, help="Require fresh sources and match final messages in order")
+    parser.add_argument("--log", type=Path, help="Complete sent log for final review")
+    parser.add_argument("--checkpoint", type=Path, help="Fresh inbox reconciliation JSON object")
+    parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--hours", type=int, default=24)
     parser.add_argument("--demo", action="store_true", help="Run an offline example")
     args = parser.parse_args()
     if args.demo:
-        if args.routes or args.history or args.dns or args.final:
+        if args.routes or args.history or args.dns or args.final or args.log or args.checkpoint:
             parser.error("use --demo alone")
         print(json.dumps(demo(), indent=2))
         return 0
@@ -372,11 +466,20 @@ def main():
             parser.error("no routes supplied")
         old = [r for path in args.history for r in load_rows(path, history=True)]
         final = load_rows(args.final) if args.final else None
+        if args.final:
+            if not args.log or not args.checkpoint:
+                parser.error("--final requires --log and --checkpoint")
+            log = load_rows(args.log)
+            checkpoint = json.loads(args.checkpoint.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
+            group_guard(len(records), log, checkpoint, datetime.now().astimezone(), args.limit, args.hours, old)
+            old.extend(log)
+        elif args.log or args.checkpoint:
+            parser.error("--log and --checkpoint require --final")
         result = assess(records, old, date.today().isoformat(), query_mx if args.dns else None, final=final)
     except ImportError:
         parser.error("--dns requires dnspython. See the skill instructions.")
-    except (ValueError, OSError, csv.Error):
-        parser.error("check files and history, then match final company, single recipient and subject in order")
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError, OSError, csv.Error):
+        parser.error("check evidence, group interval, inbox checkpoint, log, history and final message fields")
     print(json.dumps(result, indent=2))
     return int(any(r["decision"] != "review" for r in result))
 

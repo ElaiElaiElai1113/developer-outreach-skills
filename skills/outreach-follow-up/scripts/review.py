@@ -12,7 +12,7 @@ PROGRESS = ("interview", "proceed", "referral")
 USEFUL = (*PROGRESS, "clarified")
 STOP = (*USEFUL, "decline", "reply", "automatic", "failed", "delayed", "opt_out",
         "closed", "followed_up", "conflict")
-DIMENSIONS = ("batch", "strategy", "route", "signal", "sample")
+DIMENSIONS = ("batch", "strategy", "route", "signal", "sample", "source_type", "grade")
 
 
 def unique_fields(pairs):
@@ -57,6 +57,8 @@ def review(rows, today):
         raise ValueError("expected a list")
     names, threads, records = set(), set(), []
     groups = {field: defaultdict(list) for field in DIMENSIONS}
+    current_groups = {field: defaultdict(Counter) for field in DIMENSIONS}
+    failures = Counter()
     completed = []
     sent_count = 0
     for row in rows:
@@ -99,6 +101,21 @@ def review(rows, today):
             record["outcome"] = "needs_review"
             record["reason"] = "reconcile records"
             continue
+        if "failed" in kinds:
+            categories = {e.get("category", "unknown") for e in events if e["kind"] == "failed"}
+            if len(categories) != 1 or not categories <= {"address", "routing", "policy", "other", "unknown"}:
+                raise ValueError("reconcile failure category")
+            failures[categories.pop()] += 1
+        for field in DIMENSIONS:
+            label = row.get(field, "unknown")
+            if not isinstance(label, str) or not label.strip():
+                raise ValueError("bad group")
+            totals = current_groups[field][label]
+            totals["attempts"] += 1
+            totals["failed"] += int("failed" in kinds)
+            totals["pending_delay"] += int("delayed" in kinds and "failed" not in kinds)
+            totals["useful"] += int(bool(kinds.intersection(USEFUL)))
+            totals["automatic"] += int("automatic" in kinds)
         if not checked and not kinds:
             record["outcome"] = "unchecked"
         # Check the entire last day, even when the report is run that morning.
@@ -107,10 +124,7 @@ def review(rows, today):
             completed.append(result)
             record["window"] = result
             for field in DIMENSIONS:
-                label = row.get(field, "unknown")
-                if not isinstance(label, str) or not label.strip():
-                    raise ValueError("bad group")
-                groups[field][label].append(result)
+                groups[field][row.get(field, "unknown")].append(result)
         if kinds:
             record.update(decision="stop", reason="review recorded events")
         elif not checked:
@@ -127,6 +141,9 @@ def review(rows, today):
             record.update(decision="review", reason="one same-thread check-in for human review")
     return dict(as_of=str(today), sent=sent_count, pending=sent_count-len(completed),
                 current=dict(Counter(r["outcome"] for r in records if "outcome" in r)),
+                failure_categories=dict(failures),
+                observed={field: {name: dict(totals, failed_pct=round(100 * totals["failed"] / totals["attempts"], 1))
+                                  for name, totals in buckets.items()} for field, buckets in current_groups.items()},
                 day14=summarize(completed),
                 groups={f: {name: summarize(values) for name, values in group.items()}
                         for f, group in groups.items()}, records=records)

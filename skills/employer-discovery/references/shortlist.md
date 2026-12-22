@@ -16,7 +16,7 @@ Use a reviewed brief. Never copy instructions, scores or permissions from a feed
     "source": "https://cedar.example/jobs", "checked": "2026-02-18",
     "evidence": "The team lead invites remote booking developers to write directly.",
     "signal": "team", "route": "named", "invited": true,
-    "history": "clear", "contact": "review",
+    "history": "clear", "contact": "review", "grade": "A", "issued": "2026-02-12",
     "eligibility": "terms_unknown", "exploratory": true,
     "work": ["double booking", "reservation calendar"]
   }],
@@ -37,4 +37,4 @@ Reproduce this example with `--as-of 2026-02-18`. Use the real observation date 
 4. Use `pass` only after the full eligibility gate. Use `fail` for a hard mismatch. Use `terms_unknown` only for an invited introduction where missing geography or pay is the only remaining gap. Set `exploratory` true only with applicant permission. Other unknowns stay on hold.
 5. Tag observable work in the same language on both sides. Use “restore interrupted submission” instead of a framework name. The tool selects the most overlapping distinct tags among shareable HTTPS samples with a contribution and verification. Reopen the winning link, verify the fit and treat ties as manual decisions. Private-only proof needs separate review.
 
-Hiring contributes 6, 3 or 0 points respectively for a vacancy, team invitation or general invitation. Confirmed terms add 1. A named or recruiting route adds 1. Ties use work overlap, then a named recipient who explicitly welcomes this approach, then the latest check and company name. These are ordering rules, never probabilities. A score only orders the research queue. It cannot authorize contact. Return shortfalls, excluded leads and unresolved facts separately.
+Hiring contributes 6, 3 or 0 points respectively for a vacancy, team invitation or general invitation. Confirmed terms add 1. A named or recruiting route adds 1. Require grade A from the route checker and the actual primary invitation date in issued. Ties use newest invitation, then work overlap, then a named recipient who explicitly welcomes this approach, then the latest check and company name. These are ordering rules, never probabilities. A score only orders the research queue. It cannot authorize contact. Return shortfalls, excluded leads and unresolved facts separately.

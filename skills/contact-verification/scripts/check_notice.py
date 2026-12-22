@@ -77,7 +77,8 @@ def compare(original, notice):
     status = field(delivery, "Status")
     require(re.fullmatch(r"[45]\.\d{1,3}\.\d{1,3}", status))
     require(action == "failed" or (action == "delayed" and status.startswith("4.")))
-    return dict(action=action, status=status, decision="block" if action == "failed" else "hold",
+    category = {"1": "address", "4": "routing", "7": "policy"}.get(status.split(".")[1], "other")
+    return dict(action=action, status=status, category=category, decision="block" if action == "failed" else "hold",
                 mailbox="unknown")
 
 

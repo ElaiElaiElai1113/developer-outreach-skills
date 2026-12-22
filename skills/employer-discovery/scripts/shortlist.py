@@ -1,7 +1,7 @@
 """Rank reviewed research leads offline. Never infer an invitation from an update."""
 import argparse
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 import json
 from pathlib import Path
 import re
@@ -87,6 +87,14 @@ def rank(data, today):
             reasons.append("check official invitation")
         if not row.get("checked") or not 0 <= (today - date.fromisoformat(row["checked"])).days <= 7:
             reasons.append("recheck date")
+        try:
+            issued = date.fromisoformat(row.get("issued"))
+            recent = (str(issued) == row["issued"] and issued <= date.fromisoformat(row["checked"])
+                      and 0 <= (today - issued).days <= 30)
+        except (KeyError, TypeError, ValueError):
+            recent = False
+        if row.get("grade") != "A" or not recent:
+            reasons.append("require grade A and a recent dated invitation")
         if signal not in ("vacancy", "team", "general"):
             reasons.append("no hiring invitation")
         if route == "form":
@@ -109,9 +117,10 @@ def rank(data, today):
                    "terms": int(gate == "pass"),
                    "route": int(route in ("named", "recruiting"))}
         result["research"].append(dict(record, score=sum(factors.values()), factors=factors,
-                                       signal=signal, route=route, sample=sample, checked=row["checked"],
+                                       signal=signal, grade="A", issued=str(issued), route=route, sample=sample, checked=row["checked"],
                                        source=row["source"], eligibility=gate))
-    result["research"].sort(key=lambda r: (-r["score"], -r["sample"]["overlap"],
+    result["research"].sort(key=lambda r: (-r["score"], -date.fromisoformat(r["issued"]).toordinal(),
+                                          -r["sample"]["overlap"],
                                           r["route"] != "named",
                                           -date.fromisoformat(r["checked"]).toordinal(), r["company"]))
     return result
@@ -119,6 +128,7 @@ def rank(data, today):
 
 def example(today):
     lead = dict(company="Cedar", source="https://cedar.example/jobs", checked=today.isoformat(),
+                grade="A", issued=(today - timedelta(days=2)).isoformat(),
                 evidence="The booking team invites introductions", signal="team",
                 history="clear", route="named", invited=True, contact="review",
                 eligibility="terms_unknown", exploratory=True, work=["double booking"])

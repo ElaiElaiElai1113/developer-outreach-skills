@@ -30,6 +30,12 @@ class Shortlist(unittest.TestCase):
     def result(self, *rows):
         return ranker["rank"](dict(self.data, leads=list(rows)), today)
 
+    def test_evidence_grade_and_freshness(self):
+        for update in (dict(grade=None), dict(grade="B"), dict(issued=ago(31)), dict(issued=ago(-1))):
+            self.assertTrue(self.result(dict(self.lead, **update))["hold"])
+        result = self.result(dict(self.lead, company="A", issued=ago(16)), self.lead)
+        self.assertEqual(result["research"][0]["company"], "Cedar")
+
     def test_order_and_route(self):
         a = dict(self.lead, company="A", signal="general")
         b = dict(self.lead, company="B", route="shared")
@@ -88,6 +94,15 @@ class Outcomes(unittest.TestCase):
             self.assertEqual(self.run_row(**change)["records"][0]["decision"], "hold")
         self.assertEqual(self.run_row(defer_until=ago(-4))["records"][0]["decision"], "wait")
         self.assertIsNone(self.run_row()["day14"]["useful_pct"])
+
+    def test_source_outcomes_do_not_double_count_delays(self):
+        events = [dict(kind=k, date=ago(1), evidence=k) for k in ("delayed", "failed", "automatic")]
+        events[1]["category"] = "address"
+        report = self.run_row(events=events, source_type="vacancy", grade="A")
+        self.assertEqual(report["failure_categories"], {"address": 1})
+        self.assertEqual(report["observed"]["source_type"]["vacancy"],
+                         dict(attempts=1, failed=1, failed_pct=100, useful=0, automatic=1, pending_delay=0))
+        self.assertEqual(report["observed"]["grade"]["A"]["failed"], 1)
 
     def test_all_stop_events(self):
         for kind in reporter["STOP"]:

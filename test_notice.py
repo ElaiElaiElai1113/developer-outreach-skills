@@ -35,11 +35,12 @@ To: jobs@ferry.example
 class NoticeTests(unittest.TestCase):
     def test_final_action_and_delay(self):
         result = compare(SENT, REPORT)
-        self.assertEqual(result, dict(action="failed", status="4.4.1", decision="block", mailbox="unknown"))
+        self.assertEqual(result, dict(action="failed", status="4.4.1", category="routing", decision="block", mailbox="unknown"))
         self.assertEqual(compare(SENT, REPORT.replace(b"failed", b"delayed"))["decision"], "hold")
         for code in (b"5.1.1", b"5.7.1", b"5.1.3"):
             msg = REPORT.replace(b"4.4.1", code).replace(b"text/rfc822-headers", b"message/rfc822")
             self.assertEqual(compare(SENT, msg)["decision"], "block")
+            self.assertEqual(compare(SENT, msg)["category"], "policy" if code == b"5.7.1" else "address")
 
     def test_global_headers(self):
         notice = REPORT.replace(b"text/rfc822-headers", b"message/global-headers")

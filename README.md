@@ -12,7 +12,7 @@ python skills/contact-verification/scripts/check_routes.py --demo
 
 | Company | What the checker found | Decision |
 | --- | --- | --- |
-| Ferry | Two independent hiring instructions and resolvable mail servers | **Review** the invitation and instructions |
+| Ferry | Recent dated invitation, independent hiring evidence and working mail routing | **Review** the invitation and instructions |
 | Dune | A hiring page repeats the address in a privacy notice | **Hold** for stronger evidence |
 | Grove | Only one source | **Hold** and look for independent confirmation |
 | Lake | Prior bounce in the contact log | **Block** a repeat approach |
@@ -20,7 +20,7 @@ python skills/contact-verification/scripts/check_routes.py --demo
 
 **Mailbox delivery stays unknown in every case.** The checker compares your observations against contact history, requires evidence that the inbox is used for hiring and checks public mail routing with `--dns`. It cannot authenticate a website or determine whether someone reads an inbox. No test mail, SMTP probes or list uploads.
 
-**Updating an existing workflow?** Older records remain readable and will be held for context. Capture the hiring instruction and independent supporting evidence before ranking. Use `--final` to compare today's checks with the outgoing recipients and subjects. The [offline notice checker](skills/contact-verification/references/checks.md#delivery-notices) can match a bounce to a single sent email.
+**Updating an existing workflow?** Only grade A goes to review. Record the employer's invitation date within 30 days and explain why a second source is independent. Old records stay on hold until evidence is complete. Final checks require a reconciled sent log and a recent inbox checkpoint. Default to five or fewer messages at least 24 hours apart. See [group and Company Watch setup](skills/contact-verification/references/checks.md#final-review) and the [offline notice checker](skills/contact-verification/references/checks.md#delivery-notices).
 
 See the [input example and commands](skills/contact-verification/references/checks.md). Keep live data, output, resumes and message drafts outside this repo. Use examples in public issues and demos.
 

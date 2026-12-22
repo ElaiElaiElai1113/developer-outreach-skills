@@ -16,12 +16,60 @@ import check_routes as check
 DAY = "2026-01-12"
 SAMPLE = dict(company="Ferry", to="join@ferry.example", source="https://ferry.example/jobs",
               published="mailto:join@ferry.example?subject=Open%20QA", subject="Open QA",
-              checked=DAY, invited=True, purpose="hiring", excerpt="Email your CV")
+              checked=DAY, issued=DAY, invited=True, purpose="hiring", excerpt="Email your CV")
 SECOND = dict(source="https://ferry.example/jobs/qa", checked=DAY, published="join@ferry.example",
-              purpose="hiring", independent=True, excerpt="Apply here for QA")
+              purpose="hiring", independent=True, basis="separate_posting",
+              rationale="Role advert has a separate hiring owner", excerpt="Apply here for QA")
 
 
 class ContactTests(unittest.TestCase):
+    def test_group_guard(self):
+        from datetime import datetime, timedelta
+        now = datetime.fromisoformat("2026-01-15T09:00:00+08:00")
+        prior = dict(company="Bay", status="sent", sent_at="2026-01-14T01:00:00+00:00", receipt="m1", reconciled=True,
+                     events=[dict(kind="delayed"), dict(kind="failed")])
+        checkpoint = dict(checked_at=now.isoformat(), latest="m1", inbox_clear=True,
+                          sent_count=1, reviewed_failures=["m1"])
+        check.group_guard(5, [prior], checkpoint, now)
+        check.group_guard(1, [], dict(checkpoint, latest=None, sent_count=0, reviewed_failures=[]), now)
+        for changes in (dict(sent_at="2026-01-14T01:00:01+00:00"), dict(reconciled=False),
+                        dict(events=[dict(kind="delayed")]), dict(events=[dict(kind="conflict")])):
+            with self.assertRaises(ValueError):
+                check.group_guard(1, [dict(prior, **changes)], checkpoint, now)
+        for changes in (dict(inbox_clear="true"), dict(latest="m2"), dict(sent_count=0),
+                        dict(checked_at=(now - timedelta(minutes=16)).isoformat()), dict(reviewed_failures=[])):
+            with self.assertRaises(ValueError):
+                check.group_guard(1, [prior], dict(checkpoint, **changes), now)
+        with self.assertRaises(ValueError):
+            check.group_guard(1, [prior], checkpoint, now, history=[dict(company="Ferry", status="sent")])
+        with self.assertRaises(ValueError):
+            check.group_guard(1, [dict(prior, events=[])], dict(checkpoint, reviewed_failures=[]),
+                              now, history=[dict(company="Bay", status="bounced")])
+        for opts in (dict(limit=4), dict(hours=25), dict(hours=0)):
+            with self.assertRaises(ValueError):
+                check.group_guard(5, [prior], checkpoint, now, **opts)
+
+    def test_history_can_override_an_older_sent_log(self):
+        from datetime import datetime
+        now = datetime.fromisoformat("2026-01-15T09:00:00+08:00")
+        prior = dict(company="Bay", status="sent", sent_at="2026-01-14T01:00:00+00:00",
+                     receipt="m1", reconciled=True, events=[])
+        checkpoint = dict(checked_at=now.isoformat(), latest="m1", inbox_clear=True,
+                          sent_count=1, reviewed_failures=[])
+        for extra in [dict(delivery="Delayed"), dict(events=[dict(kind="delayed")]),
+                      dict(events=[dict(kind="conflict")]), dict(delivery="failed"),
+                      dict(mid="m2"), dict(company="Other"), dict(reconciled=False)]:
+            with self.assertRaises(ValueError):
+                check.group_guard(1, [prior], checkpoint, now, history=[dict(prior, **extra)])
+        prior["events"] = [dict(kind="failed")]
+        checkpoint["reviewed_failures"] = ["m1"]
+        warning = dict(company="Bay", mid="m1", status="sent", delivery="deferred")
+        check.group_guard(1, [prior], checkpoint, now, history=[warning])
+        for extra in [dict(mid=None), dict(mid="m2"), dict(company="Ship"),
+                      dict(events=[dict(kind="conflict")])]:
+            with self.assertRaises(ValueError):
+                check.group_guard(1, [prior], checkpoint, now, history=[dict(warning, **extra)])
+
     def test_reconciled_outcomes(self):
         prior = dict(company="Ferry", status="sent", events=[dict(kind="delayed")])
         self.assertEqual(check.history_reason(prior), "prior_contact")
@@ -130,7 +178,7 @@ class ContactTests(unittest.TestCase):
         lookup.assert_called_once_with("ferry.example")
 
     def test_context_is_required_even_with_two_matching_pages(self):
-        for extra in [dict(purpose="privacy"), dict(purpose="contact"), dict(independent="yes"),
+        for extra in [dict(purpose="privacy"), dict(independent="yes"),
                       dict(excerpt="Email YOUR cv!"), dict(excerpt=" "), dict(purpose="footer")]:
             spy = Mock()
             result = self.one(second=dict(SECOND, **extra), lookup=spy)
@@ -143,6 +191,37 @@ class ContactTests(unittest.TestCase):
         self.assertEqual(self.one(issued=DAY, second=dict(SECOND, purpose="privacy"),
                                   lookup=lambda d: "mx")["decision"], "hold")
         self.assertEqual(self.one(purpose=None, second=SECOND, lookup=lambda d: "mx")["decision"], "hold")
+
+    def test_undated_recruiting_pages_never_reach_review(self):
+        for prefix, purpose in [("careers", "contact"), ("work", "hiring")]:
+            address = prefix + "@ferry.example"
+            row = dict(SAMPLE, to=address, published=address,
+                       second=dict(SECOND, purpose=purpose, published=address))
+            del row["issued"]
+            result = self.one(records=[row], lookup=lambda _: "mx")
+            self.assertEqual((result["grade"], result["decision"]), ("C", "hold"))
+            self.assertIn("missing_issue_date", result["reasons"])
+        for issued in ["2025-12-12", "2026-01-13", "20260112", None]:
+            self.assertEqual(self.one(issued=issued, second=SECOND, lookup=lambda _: "mx")["decision"], "hold")
+        self.assertEqual(self.one(issued="2025-12-13", second=SECOND, lookup=lambda _: "mx")["grade"], "A")
+        self.assertEqual(self.one(issued=None, active=True, second=SECOND)["grade"], "B")
+        self.assertEqual(self.one(issued=None, second=SECOND, history=[dict(company="Ferry", status="bounced")])["grade"], "D")
+        self.assertEqual(self.one(checked="2026-01-11", second=SECOND)["decision"], "hold")
+
+    def test_independence_basis_and_watch(self):
+        for extra in [dict(basis="shared_template"), dict(rationale=" "), dict(rationale=None),
+                      dict(excerpt="Email your CV to us"), dict(basis=None)]:
+            spy = Mock()
+            result = self.one(second=dict(SECOND, **extra), lookup=spy)
+            self.assertEqual(result["decision"], "hold")
+            spy.assert_not_called()
+        digest = "a" * 64
+        result = self.one(second=SECOND, watch_digest=digest, lookup=lambda _: "mx")
+        self.assertEqual(result["watch_receipt"]["outreach"]["to"], SAMPLE["to"])
+        self.assertEqual(result["watch_receipt"]["digest"], digest)
+        self.assertNotIn("watch_receipt", self.one(second=SECOND, watch_digest=digest, issued=None))
+        self.assertNotIn("watch_receipt", self.one(second=SECOND, watch_digest=digest, checked="2026-01-11",
+                                                   issued="2026-01-10", lookup=lambda _: "mx"))
 
     def test_final_recheck(self):
         row = dict(SAMPLE, second=SECOND)

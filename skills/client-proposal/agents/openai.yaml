@@ -1,0 +1,4 @@
+interface:
+  display_name: "Client Proposal"
+  short_description: "Scope one paid service and draft a private response"
+  default_prompt: "Use $client-proposal to draft an unsent response to a verified project request."

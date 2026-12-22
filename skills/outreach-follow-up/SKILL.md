@@ -5,6 +5,8 @@ description: Review confirmed developer outreach for follow-up timing, delivery 
 
 # Check sent evidence before drafting a single follow-up
 
+For private client reviews, record observed events by source in Company Watch, including introductions, conversations, estimates, paid trials, contracts and cumulative collected USD. Keep this separate from the hiring trial. Never infer permission for a follow-up from a milestone.
+
 Compare reconciled failures by contact source, grade, route and hiring activity. Count one final failure per first send even after delays. Keep automated acknowledgments, useful replies and uncertain delivery separate. Preserve unknown grades for historical records. Use the [event guide](references/outcomes.md#compare-sources).
 
 Match any delivery notice to the original message and recipient. A later failure overrides a sent receipt. Stop after a permanent failure (5.x.x), including a policy rejection. Record the specific reason privately without assuming the mailbox is missing. For a temporary issue (4.x.x), wait for the final outcome without resending. Hold ambiguous notices for investigation. Never switch inboxes or channels to get around a failure or opt-out. See [enhanced mail status codes](https://www.rfc-editor.org/rfc/rfc3463#section-2).

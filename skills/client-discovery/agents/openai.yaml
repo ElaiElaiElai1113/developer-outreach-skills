@@ -1,0 +1,4 @@
+interface:
+  display_name: "Client Discovery"
+  short_description: "Find recent buyer requests and agency partnerships"
+  default_prompt: "Use $client-discovery to rank active paid projects and agency invitations for private review."

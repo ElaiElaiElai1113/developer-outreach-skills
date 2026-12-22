@@ -48,7 +48,7 @@ class Tests(unittest.TestCase):
     def test_install(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp)
-            self.assertEqual(install(path), 12)
+            self.assertEqual(install(path), 14)
             for skill in (path / ".agents/skills").iterdir():
                 doc = (skill / "SKILL.md").read_text(encoding="utf-8")
                 self.assertIn("name: " + skill.name + "\n", doc)

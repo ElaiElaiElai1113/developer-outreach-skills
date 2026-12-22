@@ -5,6 +5,8 @@ description: Draft or revise a developer job inquiry after checking a published 
 
 # Write a job inquiry in the applicant’s own voice
 
+Use $client-proposal for project responses. Keep the verified hiring route below for employment inquiries only.
+
 ## Decide whether a draft is appropriate
 
 Require a review decision for A+ (through day 30), A (through day 60 with active status confirmed), or a separately reviewed B introduction. Hold C and all single sources. Suppress D. B supports an open inquiry only. A required form stays separate. Never claim that a recipient inbox is verified.

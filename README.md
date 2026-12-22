@@ -1,6 +1,10 @@
 # Developer Outreach Skills
 
-Twelve Codex skills to research employers, check a contact address and write a job inquiry in your own voice. Start with a company, a published vacancy or a saved Company Watch update. The included Python tools run without AI API keys or mail credentials.
+Fourteen Codex skills to research employers, check a contact address and write a job inquiry in your own voice. Start with a company, a published vacancy or a saved Company Watch update. The included Python tools run without AI API keys or mail credentials.
+
+## Find freelance work
+
+Use [Client Discovery](skills/client-discovery/SKILL.md) for paid requests, agency partnerships, public workflow needs and referrals. Its [offline scanner](skills/client-discovery/research.md) prepares an optional private Company Watch preview. Use [Client Proposal](skills/client-proposal/SKILL.md) for one scoped service and a useful question. Keep client outcomes separate from hiring. No automatic searches, applications or messages.
 
 ## Try the address checker in 30 seconds
 

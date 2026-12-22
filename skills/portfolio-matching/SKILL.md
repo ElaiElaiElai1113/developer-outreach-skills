@@ -5,6 +5,8 @@ description: Select a defensible work example for a company update or vacancy, i
 
 # Match employer needs to verified developer contributions
 
+For client work map the buyer’s workflow to one $client-proposal service and a shareable example of the same behavior. Keep private evidence and prices out of the public proof.
+
 Company Watch may provide a project’s `proof` and optional `verification` in a saved match or the private queue’s `evidence` list. Treat both as leads. Trace each check to the candidate’s own records before using it. Missing verification means unknown. Never infer test coverage from a keyword or use demo data as applicant experience.
 
 Keep a test count separate from a particular scenario unless the source connects them. If a database constraint prevents duplicate reservations and browser tests cover calendar navigation, describe those contributions separately.

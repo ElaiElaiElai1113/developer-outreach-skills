@@ -5,6 +5,8 @@ description: Review a job inquiry or referral draft against source evidence, can
 
 # Review the message as a reader and check its claims
 
+For a $client-proposal response check the buyer’s actual invitation, terms, proof, scope boundaries, required channel and one useful question. Hold unsupported prices or promises. A job-only audit or score cannot clear commercial outreach.
+
 Inspect the source, sharing permission and evidence behind each claim independently. Check dates, exact recipient and company, role status, applicant restrictions, public links, channel rules, duplicates and opt-outs. Read each sentence as the recipient might. Flag implied sole ownership, assumptions about the team's needs, unverified production claims or private details. Verify any platform length limit.
 
 For a first email, repeat $contact-verification against the final recipient and subject. Check recent replies, delivery notices and parallel drafts again. Report the route decision separately from writing quality. Stop for blocks or unresolved holds. Require a review decision for A+ (through day 30), A (through day 60 with active status confirmed), or a separately reviewed B introduction. Hold C and all single sources. Suppress D. For B, verify the date and mailbox on the independent hiring post separately. Keep that role and its instructions out of the inquiry. Check that every attachment was requested or is appropriate, belongs to this application and can be shared. A review result gives no permission to send.

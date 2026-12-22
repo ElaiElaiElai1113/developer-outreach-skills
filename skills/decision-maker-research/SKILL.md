@@ -5,6 +5,8 @@ description: Identify an appropriate professional contact or official applicatio
 
 # Find a verified professional route for job inquiries
 
+For client work identify the project owner or agency partnership lead from an explicit public invitation. Record their remit, required channel, exact invitation, restrictions and dates. If it only invites applications, stop the client inquiry. Follow $client-discovery and keep route evidence separate from the commercial score.
+
 Start with the official role instructions. Prefer the designated application form or published talent inbox. For speculative interest, look for a team invitation or hiring manager explicitly welcoming it. Check the current team, responsibility and role against recent public professional sources. A title alone does not establish permission to contact. Respect no-contact policies, opt-outs and earlier conversations across channels.
 
 Check the employer’s own careers page and current hiring announcements for a named person inviting the exact kind of work. Look for a founder at a small company, an engineering manager or recruiter for a team, or an owner at an agency. Verify their current responsibility and the public invitation separately. When several routes are allowed, choose the person who can make the requested decision. A role-specific recruiting inbox beats an unrelated executive.

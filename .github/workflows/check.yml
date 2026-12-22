@@ -15,4 +15,5 @@ jobs:
       - run: python -m pip install "dnspython>=2.6,<3"
       - run: python -m unittest -v
       - run: python skills/employer-discovery/scripts/shortlist.py --demo
+      - run: python skills/outreach-review/scripts/audit.py --demo
       - run: python skills/outreach-follow-up/scripts/review.py --demo

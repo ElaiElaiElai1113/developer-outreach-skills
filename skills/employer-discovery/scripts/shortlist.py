@@ -112,6 +112,7 @@ def rank(data, today):
                                        signal=signal, route=route, sample=sample, checked=row["checked"],
                                        source=row["source"], eligibility=gate))
     result["research"].sort(key=lambda r: (-r["score"], -r["sample"]["overlap"],
+                                          r["route"] != "named",
                                           -date.fromisoformat(r["checked"]).toordinal(), r["company"]))
     return result
 

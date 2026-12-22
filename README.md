@@ -36,6 +36,10 @@ The [outcome report](skills/outreach-follow-up/references/outcomes.md) separates
 
 For a writing trial, compare similar invitations and change only the question. With permission, ask about country eligibility first and defer compensation until someone replies. Keep pay unresolved until verified. Keep mandatory questions and avoid sending two variants to one employer. See the [examples](skills/cold-email/references/replies.md).
 
+## Review a batch before sharing it
+
+Run `python skills/outreach-review/scripts/audit.py --demo` to compare two fictional drafts locally. The [draft review guide](skills/outreach-review/references/audit.md) explains the optional record fields, repeated phrases, subject checks and pay wording. The tool prints row numbers and editorial prompts. A person still needs to confirm the employer’s current product, instructions, contact route and evidence.
+
 ## Install the skills
 
 Use Python 3.10+ to copy the skills into a **private** workspace. The installer stops before replacing existing skills.

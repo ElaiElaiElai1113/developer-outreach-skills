@@ -16,6 +16,10 @@ Work from the employer’s current hiring instructions. A verified domain, publi
 
 Reconcile the final delivery action with the original message. A final failed action can retain a temporary diagnostic after retries. Count the failed message once and suppress the route. Never interpret a successful MX lookup as proof that the mailbox accepts mail.
 
+## Check patterns across failed approaches
+
+Count final failures once per first approach. A delay that becomes a failure is one failed attempt. Keep the failed route blocked. When several similar inboxes fail, revisit source freshness, exact link targets and whether the address was designated for hiring. Check that advertised mail exchangers resolve to an address before relying on them. A shared prefix alone cannot establish a bad mailbox, and working DNS never proves receipt. Report the denominator and keep diagnosis separate from observed evidence.
+
 ## Report the decision
 
 - **Block** a first approach for previous contact, a failed address, opt-out or a domain that explicitly rejects mail or does not exist. A failed route also freezes alternate approaches for review. Never try a different inbox automatically. Resolve identity collisions with evidence. Existing conversations belong in the follow-up workflow.

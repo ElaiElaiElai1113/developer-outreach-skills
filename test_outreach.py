@@ -39,6 +39,15 @@ class Shortlist(unittest.TestCase):
         self.assertEqual([r["company"] for r in result["research"]], ["C", "Cedar", "B", "A"])
         self.assertEqual(result["hold"][0]["company"], "D")
 
+    def test_invited_person_wins_tie_only(self):
+        desk = dict(self.lead, company="Birch", route="recruiting")
+        founder = dict(self.lead, checked=ago(1))
+        higher = dict(desk, company="Oak", signal="vacancy", eligibility="pass")
+        denied = dict(founder, company="Pine", invited=False)
+        groups = self.result(desk, founder, higher, denied)
+        self.assertEqual([r["company"] for r in groups["research"]], ["Oak", "Cedar", "Birch"])
+        self.assertEqual(groups["hold"][0]["company"], "Pine")
+
     def test_hard_stop_beats_fit(self):
         for change in (dict(eligibility="fail"), dict(contact="block"), dict(history="failed"),
                        dict(history="opt_out"), dict(route="prohibited")):

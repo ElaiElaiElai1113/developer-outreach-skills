@@ -42,7 +42,7 @@ Use the [worked examples](references/replies.md) when choosing between an open i
 
 Read the whole note aloud for rhythm before returning it. If a sentence feels like a pitch, say the same thing more simply. For a batch, compare the openings and closing questions. Rewrite repeated boilerplate when it obscures a real difference between recipients. Keep required wording and facts intact.
 
-Fictional example for an invited introduction with an authorized pay inquiry
+Example of an invited introduction with an authorized pay inquiry
 
 > Subject: Remote QA work
 >

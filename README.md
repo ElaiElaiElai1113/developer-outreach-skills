@@ -4,7 +4,7 @@ Twelve Codex skills to research employers, check a contact address and write a j
 
 ## Try the address checker in 30 seconds
 
-Run this offline demo from the repository with Python 3.10+. It uses fictional addresses and simulated DNS. No installation or account required.
+Run this offline demo from the repository with Python 3.10+. It uses sample addresses and simulated DNS. No installation or account required.
 
 ```sh
 python skills/contact-verification/scripts/check_routes.py --demo
@@ -19,7 +19,7 @@ python skills/contact-verification/scripts/check_routes.py --demo
 
 **Mailbox delivery stays unknown in every case.** The checker compares your observations, dates, proposed subject, aliases and private contact history. It cannot authenticate a website or check a recipient’s inbox. It never sends a message. With `--dns`, eligible domains go to your DNS resolver for a mail routing check.
 
-See the [input example and commands](skills/contact-verification/references/checks.md). Keep live data, output, resumes and message drafts outside this repo. Use fictional examples in public issues and demos.
+See the [input example and commands](skills/contact-verification/references/checks.md). Keep live data, output, resumes and message drafts outside this repo. Use examples in public issues and demos.
 
 ## Prioritize an inquiry and measure the result
 
@@ -49,7 +49,7 @@ Upgrading an existing installation? Install into a fresh directory first, then c
 
 Open that workspace in a new Codex session. Invoke a skill by name or ask Codex to read its `.agents/skills/<name>/SKILL.md` directly. Add your work location, acceptable arrangements, pay rules, proof, restricted sources and contact history privately. Results depend on the research access you provide.
 
-> Use $hiring-signals on this fictional update. Northline now supports group reservations. This is the first observation. There is no recruiting text. What can we infer?
+> Use $hiring-signals on this simulated update. Northline now supports group reservations. This is the first observation. There is no recruiting text. What can we infer?
 
 Expected result — product change only. Hiring, eligibility and pay are unknown. Check the official careers page before recommending a role.
 
@@ -70,7 +70,7 @@ Expected result — product change only. Hiring, eligibility and pay are unknown
 
 ## Review a cold email
 
-Start with the decision a reader can make. Prioritize evidence that a relevant team is hiring in the applicant’s location. Keep general invitations separate. These [three fictional messages and practitioner sources](skills/cold-email/references/replies.md) illustrate an open inquiry, a contract question and a qualified application.
+Start with the decision a reader can make. Prioritize evidence that a relevant team is hiring in the applicant’s location. Keep general invitations separate. These [three sample messages and practitioner sources](skills/cold-email/references/replies.md) illustrate an open inquiry, a contract question and a qualified application.
 
 > Use $outreach-review to tell me what a recipient could answer in a single line. Preserve required questions, flag any assumption about hiring, and keep the note unsent. If the original has already been sent, treat any edits as a private writing exercise only.
 
@@ -82,7 +82,7 @@ Once the contact checks are resolved, try the writing skills.
 
 > Use $cold-email to revise this draft in my voice. Make it easy to see what work I’m looking for and why I’m writing to this team. Keep the employer’s required subject and answers. Use $outreach-review to read the result aloud, flag forced wording and check the evidence. Keep everything unsent.
 
-For example, a fictional applicant writes “I’d love to join a team testing what happens when two people share an ID.” The technical detail explains a past project better than it explains the applicant’s career plans. “I’m looking for remote QA work” is a perfectly good opening. Follow it with the relevant experience. See the [worked email](skills/cold-email/SKILL.md) and [review checklist](skills/outreach-review/SKILL.md).
+For example, a sample applicant writes “I’d love to join a team testing what happens when two people share an ID.” The technical detail explains a past project better than it explains the applicant’s career plans. “I’m looking for remote QA work” is a perfectly good opening. Follow it with the relevant experience. See the [worked email](skills/cold-email/SKILL.md) and [review checklist](skills/outreach-review/SKILL.md).
 
 An employer invitation and explicit applicant permission can allow an exploratory question about missing location or pay details. Keep the opportunity on hold until qualified. A known mismatch, contact restriction or ban on AI writing still stops the draft.
 

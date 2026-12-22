@@ -1,6 +1,6 @@
 # Local address checks
 
-Run from the installed skill directory or from `skills/contact-verification` in the repository. Requires Python 3.10+. The offline demo uses fictional records and simulated DNS.
+Run from the installed skill directory or from `skills/contact-verification` in the repository. Requires Python 3.10+. The offline demo uses sample records and simulated DNS.
 
 ```sh
 python scripts/check_routes.py --demo

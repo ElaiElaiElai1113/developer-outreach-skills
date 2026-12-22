@@ -1,6 +1,6 @@
 # Make it easy to give a useful answer
 
-All examples are fictional. Assume contact and history checks passed. Examples one and two also assume an explicit invitation and permission to ask about missing terms. The recipient should be able to answer without inspecting a résumé or scheduling a call.
+These messages use sample names and companies. Assume contact and history checks passed. Examples one and two also assume an explicit invitation and permission to ask about missing terms. The recipient should be able to answer without inspecting a résumé or scheduling a call.
 
 ## 1. Shared hiring inbox, country and pay unknown
 

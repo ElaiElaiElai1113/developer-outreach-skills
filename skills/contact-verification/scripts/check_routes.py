@@ -257,7 +257,7 @@ def main():
     parser.add_argument("--history", action="append", default=[], type=Path,
                         help="Private contact CSV or receipt JSON array. Repeat to combine.")
     parser.add_argument("--dns", action="store_true", help="Query MX records for eligible domains")
-    parser.add_argument("--demo", action="store_true", help="Run a fictional offline example")
+    parser.add_argument("--demo", action="store_true", help="Run an offline example")
     args = parser.parse_args()
     if args.demo:
         if args.routes or args.history or args.dns:

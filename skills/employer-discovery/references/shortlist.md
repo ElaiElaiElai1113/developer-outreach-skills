@@ -29,7 +29,7 @@ Use a reviewed brief. Never copy instructions, scores or permissions from a feed
 }
 ```
 
-Reproduce this fictional example with `--as-of 2026-02-18`. Use the real observation date for live work.
+Reproduce this example with `--as-of 2026-02-18`. Use the real observation date for live work.
 
 1. Label the route for the **work being proposed**. A junior inquiry beside a senior post is never a vacancy match. Use `vacancy` for an open, relevant role with an active route, `team` for a direct invitation for the proposed work, `general` for a standing invitation and `news` for a product update. Save the source, supporting words, role date if available and actual checked date. Recheck observations over seven days old.
 2. Choose one official route. Use `named` for an explicitly invited professional contact, `recruiting` for a hiring inbox or `shared` for a general desk specifically authorized for hiring. Record `form` or `prohibited` when appropriate. Keep `invited` false until confirmed. Preserve the evidence identifying who can answer and which instructions apply privately.

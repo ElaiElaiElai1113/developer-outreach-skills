@@ -31,6 +31,20 @@ class ContactTests(unittest.TestCase):
         checkpoint = dict(checked_at=now.isoformat(), latest="m1", inbox_clear=True,
                           sent_count=1, reviewed_failures=["m1"])
         check.group_guard(5, [prior], checkpoint, now)
+        recent = dict(prior, sent_at=(now - timedelta(minutes=5)).isoformat())
+        with self.assertRaises(ValueError):
+            check.group_guard(1, [recent], checkpoint, now)
+        check.group_guard(1, [recent], checkpoint, now, require_interval=False)
+        for count, row, stamp, flag in [
+            (6, recent, checkpoint, False),
+            (1, recent, checkpoint, None),
+            (1, recent, dict(checkpoint, latest="unknown"), False),
+            (1, recent, dict(checkpoint, inbox_clear=False), False),
+            (1, recent, dict(checkpoint, reviewed_failures=[]), False),
+            (1, dict(recent, events=[dict(kind="delayed")]), dict(checkpoint, reviewed_failures=[]), False),
+        ]:
+            with self.assertRaises(ValueError):
+                check.group_guard(count, [row], stamp, now, require_interval=flag)
         check.group_guard(1, [], dict(checkpoint, latest=None, sent_count=0, reviewed_failures=[]), now)
         for changes in (dict(sent_at="2026-01-14T01:00:01+00:00"), dict(reconciled=False),
                         dict(events=[dict(kind="delayed")]), dict(events=[dict(kind="conflict")])):

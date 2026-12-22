@@ -426,9 +426,9 @@ def demo():
     return assess(records, old, "2026-01-12", lambda d: "null_mx" if d == "brook.example" else "mx")
 
 
-def group_guard(count, log, checkpoint, now, limit=5, hours=24, history=()):
+def group_guard(count, log, checkpoint, now, limit=5, hours=24, history=(), *, require_interval=True):
     """Check an operator's recent inbox review against the entire sent log."""
-    if (type(limit) is not int or limit < 1 or type(hours) is not int or hours < 1
+    if (type(require_interval) is not bool or type(limit) is not int or limit < 1 or type(hours) is not int or hours < 1
             or not 1 <= count <= limit):
         raise ValueError("Check group size or observation interval.")
     verified = datetime.fromisoformat(checkpoint["checked_at"])
@@ -477,7 +477,7 @@ def group_guard(count, log, checkpoint, now, limit=5, hours=24, history=()):
                 raise ValueError("Reconcile the failure against its original send.")
         if status == "sent" and not identities & logged:
             raise ValueError("Restore missing sends in the complete log.")
-    if latest and now - latest[0] < timedelta(hours=hours):
+    if require_interval and latest and now - latest[0] < timedelta(hours=hours):
         raise ValueError("Wait for the observation interval after the last send.")
     if (checkpoint["latest"] != (latest[1] if latest else None)
             or type(checkpoint["sent_count"]) is not int or checkpoint["sent_count"] != len(seen)

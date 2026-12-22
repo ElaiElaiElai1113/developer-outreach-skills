@@ -126,17 +126,25 @@ def query_mx(domain):
 
 
 def history_reason(row):
+    # Dated outcomes can arrive after the original send receipt.
+    events = row.get("events", [])
+    if not isinstance(events, list) or any(not isinstance(e, dict) for e in events):
+        raise ValueError("invalid conversation events")
+    outcomes = [e.get("kind") for e in events]
     status = re.sub(r"[\s-]+", "_", str(row.get("status", "")).strip().casefold())
     flag = str(row.get("do_not_contact", "")).strip().casefold()
     delivery = str(row.get("delivery", "")).strip().casefold()
-    if flag not in {"", "false", "0", "no"} or status in {"opt_out", "opted_out", "do_not_contact", "unsubscribed"}:
+    if ("opt_out" in outcomes or flag not in {"", "false", "0", "no"}
+            or status in {"opt_out", "opted_out", "do_not_contact", "unsubscribed"}):
         return "opt_out"
-    if status in {"bounced", "bounce", "hard_bounce", "failed"} or delivery in {"failed", "bounced"}:
+    if ("failed" in outcomes or status in {"bounced", "bounce", "hard_bounce", "failed"}
+            or delivery in {"failed", "bounced"}):
         return "failed_route"
-    if status in {"deferred", "soft_bounce", "delayed"} or delivery in {"deferred", "delayed"}:
-        return "delivery_pending"
     if status in {"sent", "replied", "applied", "rejected", "contacted"}:
         return "prior_contact"
+    if ("delayed" in outcomes or status in {"deferred", "soft_bounce", "delayed"}
+            or delivery in {"deferred", "delayed"}):
+        return "delivery_pending"
     return "check_history"
 
 

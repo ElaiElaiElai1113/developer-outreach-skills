@@ -21,6 +21,21 @@ python skills/contact-verification/scripts/check_routes.py --demo
 
 See the [input example and commands](skills/contact-verification/references/checks.md). Keep live data, output, resumes and message drafts outside this repo. Use fictional examples in public issues and demos.
 
+## Prioritize an inquiry and measure the result
+
+Try two more offline examples from the repository root.
+
+```sh
+python skills/employer-discovery/scripts/shortlist.py --demo
+python skills/outreach-follow-up/scripts/review.py --demo
+```
+
+The [shortlist](skills/employer-discovery/references/shortlist.md) pairs a hiring invitation with a relevant work sample. A form-only employer stays out of the email list. The score explains research priority and grants no permission to contact anyone.
+
+The [outcome report](skills/outreach-follow-up/references/outcomes.md) separates useful replies from interviews, requests to proceed and concrete referrals. It keeps incomplete observation periods out of the day 14 rates. A delivered-looking send with no reply remains unconfirmed. The example includes a referral, a failed send, one check-in to review and an unsent draft.
+
+For a writing trial, compare similar invitations and change only the question. With permission, ask about country eligibility first and defer compensation until someone replies. Keep pay unresolved until verified. Keep mandatory questions and avoid sending two variants to one employer. See the [examples](skills/cold-email/references/replies.md).
+
 ## Install the skills
 
 Use Python 3.10+ to copy the skills into a **private** workspace. The installer stops before replacing existing skills.
@@ -87,7 +102,7 @@ Exact normalized names flag possible overlap across records regardless of status
 
 ## Behavioral checks
 
-Try these with synthetic data after changing a skill. Unit tests exercise the installer, record handling and deduplication. Prompt behavior requires a separate evaluation.
+Try these with synthetic data after changing a skill. Unit tests exercise the installer, contact checks, evidence ranking, sample selection, repeat suppression and observation windows. Prompt behavior requires a separate evaluation.
 
 | Input | Expected decision |
 | --- | --- |

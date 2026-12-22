@@ -21,6 +21,16 @@ SECOND = dict(source="https://ferry.example/team", checked=DAY, published="join@
 
 
 class ContactTests(unittest.TestCase):
+    def test_reconciled_outcomes(self):
+        prior = dict(company="Ferry", status="sent", events=[dict(kind="delayed")])
+        self.assertEqual(check.history_reason(prior), "prior_contact")
+        prior["events"].append(dict(kind="failed"))
+        self.assertEqual(check.history_reason(prior), "failed_route")
+        prior["events"].append(dict(kind="opt_out"))
+        self.assertEqual(check.history_reason(prior), "opt_out")
+        with self.assertRaises(ValueError):
+            check.history_reason(dict(prior, events="unstructured"))
+
     def test_mailto_plus_is_literal(self):
         link = "mailto:join@ferry.example?subject=C++"
         self.assertTrue(check.published_matches(link, SAMPLE["to"], "C++"))

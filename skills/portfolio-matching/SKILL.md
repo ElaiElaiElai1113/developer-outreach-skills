@@ -11,6 +11,10 @@ Keep a test count separate from a particular scenario unless the source connects
 
 Extract one concrete workflow or requirement from the original source. Check the candidate's evidence bank and the exact contribution, tests and sharing rights. Prefer matching behavior and constraints over matching a tool name. Inspect the public sample or test when accessible. Distinguish team work from sole work and local verification from production outcomes.
 
+Compare two relevant samples when available. Prefer the same user workflow and failure mode over a similar stack. The [shortlist helper](../employer-discovery/references/shortlist.md) ranks reviewed samples by shared workflow tags. Verify the winning page in a signed-out browser, including the final destination after redirects, actual project and stated authorship. If a client contribution now links to an independent demo, describe the two separately. Replace broken or stale links with verified equivalents or omit optional proof.
+
+Use the applicant’s latest designated résumé, matching the role only within approved variants. Confirm the actual attachment and its links, exclude private notes and send no file for a question-only route unless requested. For a high-fit prospect without matching work, suggest a bounded demonstration with synthetic data. Do not build or publish unsolicited work as part of a writing request.
+
 Return a mapping of need → contribution → how it was verified → shareable proof or a safe description. Rate direct, adjacent or unsupported and explain. If no proof exists, state the gap and optionally propose a small synthetic example clearly labelled as future work. Remove client material, private links, credentials and unsupported metrics.
 
 Keep the mapping in the research notes. For the writer, offer a plain first-person account of the actual work. If the only overlap is a keyword, leave the connection out of the email. A related test can illustrate experience without implying the applicant wants to spend their career testing that one case.

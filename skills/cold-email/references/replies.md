@@ -20,6 +20,10 @@ A weak note asks whether the company is hiring, asks for feedback on a résumé 
 
 A one-line answer about Spain helps. Pay stays unresolved until verified. An employer-supplied subject overrides the one shown here.
 
+### One-question variant when the applicant allows deferral
+
+Keep the same Cedar note and remove the sentence about the base range. The main decision is whether the team hires from Spain. Record the rate as pending and ask for it after a positive answer. If the employer asks for compensation information in the first email, keep it and exclude this conversation from the experiment. Never email both versions to the same company.
+
 ## 2. Project lead, location already confirmed
 
 > Subject: Contract work on your import tool

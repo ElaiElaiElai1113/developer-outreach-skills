@@ -1,4 +1,4 @@
 interface:
   display_name: "Outreach Follow up"
-  short_description: "Check sent evidence before drafting a single follow-up"
-  default_prompt: "Use $outreach-follow-up to check sent evidence before drafting a single follow-up."
+  short_description: "Check follow-up dates and compare verified replies"
+  default_prompt: "Use $outreach-follow-up to review confirmed sends, stop conditions and comparable outcomes without sending or scheduling."

@@ -1,4 +1,4 @@
 interface:
   display_name: "Decision Maker Research"
-  short_description: "Find a verified professional route for job inquiries"
-  default_prompt: "Use $decision-maker-research to find a verified professional route for job inquiries."
+  short_description: "Verify who welcomes an inquiry and what they can decide"
+  default_prompt: "Use $decision-maker-research to find the authorized person or team for this inquiry and preserve any required application route."

@@ -14,6 +14,8 @@ Work from the employer’s current hiring instructions. A verified domain, publi
 - Check the organization and aliases against prior conversations, drafts, submissions, exclusions and other channels. Review delivery notices against their original message and exact failed recipient. Missing history is a reason to pause. Flag signs of an unfinished or questionable site, including placeholder contact details. Minimize attachments and verify the organization before sharing a CV.
 - Use [the local checker](references/checks.md) with an existing private history. Run it again against the actual recipient and subject before sending. Use DNS only when a public domain lookup is appropriate. If you cannot run it, report the checks completed manually and the unresolved gaps.
 
+Reconcile the final delivery action with the original message. A final failed action can retain a temporary diagnostic after retries. Count the failed message once and suppress the route. Never interpret a successful MX lookup as proof that the mailbox accepts mail.
+
 ## Report the decision
 
 - **Block** a first approach for previous contact, a failed address, opt-out or a domain that explicitly rejects mail or does not exist. A failed route also freezes alternate approaches for review. Never try a different inbox automatically. Resolve identity collisions with evidence. Existing conversations belong in the follow-up workflow.

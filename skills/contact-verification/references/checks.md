@@ -7,6 +7,8 @@ python scripts/check_routes.py --demo
 python scripts/check_routes.py /private/routes.json --history /private/contacts.csv
 ```
 
+The optional [conversation report input](../../outreach-follow-up/references/outcomes.md) can be passed as an additional `--history` file alongside receipts and exclusions. Keep the original receipt even if delivery fails later. An opt-out or final failed event takes precedence over earlier delays. Only include reconciled evidence.
+
 ## Inputs
 
 Keep files outside the public repository. Use a JSON array. The following synthetic example illustrates the format. Replace dates with the dates you actually checked the pages. The script does no web scraping. A person or research tool must inspect the sources before using the results.

@@ -1,15 +1,19 @@
 ---
 name: outreach-follow-up
-description: Review a developer outreach ledger or confirmed application for follow-up readiness. Use after an actual outbound message, including checking stop conditions.
+description: Review confirmed developer outreach for follow-up timing, delivery failures, useful replies, referrals and interviews. Compare completed observation windows by strategy or contact route.
 ---
 
 # Check sent evidence before drafting a single follow-up
 
 Match any delivery notice to the original message and recipient. A later failure overrides a sent receipt. Stop after a permanent failure (5.x.x), including a policy rejection. Record the specific reason privately without assuming the mailbox is missing. For a temporary issue (4.x.x), wait for the final outcome without resending. Hold ambiguous notices for investigation. Never switch inboxes or channels to get around a failure or opt-out. See [enhanced mail status codes](https://www.rfc-editor.org/rfc/rfc3463#section-2).
 
+Read the final action on a matched delivery notice. A final failure after retries is a failed send even when the diagnostic still shows a temporary code. Keep earlier delays for context. Stop for ambiguous evidence, an automatic reply, a contact ban or any previous follow-up. An employer or applicant pause overrides the default timing.
+
 Require a confirmed send record with date, channel, original text and thread or receipt evidence. Drafts, saved leads, unverified imports and scheduled messages never qualify. Check current replies, opt-outs, bounces, employer instructions and prior reminders across channels. If the applicant has an existing application follow-up workflow, defer to it and avoid duplicate reminders.
 
 Use the applicant's requested interval. Otherwise suggest a single check-in after seven calendar days. Calculate the due date in the applicant's time zone. On a response, rejection, filled position, earlier follow-up, conflicting records or missing proof, stop and report the reason. If due, reference the original request briefly, add one relevant update only if verified and offer a low-pressure close. Stay in the same thread.
+
+With the default interval, review once on day 7 and close unanswered outreach on day 14. There is no catch-up email after closure. For an offline check, see the [conversation record and report](references/outcomes.md). The helper computes dates and outcomes for review only.
 
 ## Review outcomes before drawing conclusions
 
